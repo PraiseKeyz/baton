@@ -1,39 +1,67 @@
+import type { ImageAttachment } from "../src/panel/image";
 import type { ToWebview } from "../src/panel/protocol";
 import { hideLimit, initAccounts, openDialog, renderAccounts, showLimit } from "./accounts";
-import { emit, preview } from "./bridge";
+import { emit, preview, savedChat } from "./bridge";
 import {
   focusDraft,
-  forgetDraft,
   initComposer,
-  insertFile,
+  insertReferences,
   modeNote,
   resize,
   restoreDraft,
   swapDraft,
+  takeDraft,
 } from "./composer";
 import { $ } from "./dom";
-import { clearFeed, delta, finishTurn, hasReply, initFeed, line, note, pauseFollow, scroll, startTurn, tool } from "./feed";
-import { seconds } from "./format";
+import {
+  clearFeed,
+  delta,
+  failure,
+  finishTurn,
+  hasReply,
+  initFeed,
+  note,
+  prompt,
+  reply,
+  scroll,
+  showHistory,
+  startTurn,
+  thinking,
+  tool,
+} from "./feed";
+import { isMac } from "./format";
 import { hydrateIcons } from "./icons";
+import { addImages, thumbnails } from "./images";
+import { initModels, renderModel, setCapabilities, useSelection } from "./models";
 import { addRequest, clearRequests, dismissRequest } from "./permission";
+import { persist } from "./persist";
 import { startPreview } from "./preview";
 import { drawer, initSidebar, isNarrow, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { setStatus } from "./status";
+import { showFiles } from "./suggest";
 
-const BUSY_CONTROLS = "aside button, header button, #older, #mode, .cards button, #attach, #who";
+const BUSY_CONTROLS =
+  "aside button, header button:not(#newTab, #steps), #older, #mode, .cards button, #attach, #who, #model";
 
-let replyBy = "";
+let sentImages: ImageAttachment[] = [];
 
 function idleStatus(): string {
   if (preview) return "Design preview";
-  return state.model || "Powered by Claude";
+  return "Powered by Claude";
 }
 
 function select(id: string): void {
   if (state.busy || state.sending) return;
   if (isNarrow()) drawer(false);
   swapDraft(state.sessionId, id);
+  show(id);
+  emit({ type: "session", sessionId: id });
+  if (id) emit({ type: "history", sessionId: id });
+  else focusDraft();
+}
+
+function show(id: string): void {
   state.sessionId = id;
   state.cursor = 0;
   $("older").hidden = true;
@@ -43,10 +71,7 @@ function select(id: string): void {
   $("empty").hidden = Boolean(id);
   renderSidebar(select);
   renderAccounts();
-  if (id) {
-    note("Recent messages · Claude resumes the saved session");
-    emit({ type: "history", sessionId: id });
-  } else focusDraft();
+  persist();
 }
 
 function setBusy(busy: boolean): void {
@@ -69,34 +94,28 @@ function setBusy(busy: boolean): void {
   resize();
 }
 
-function showHistory(m: Extract<ToWebview, { kind: "history" }>): void {
-  if (m.sessionId !== state.sessionId) return;
-  const feed = $("feed");
-  const box = $("messages");
-  const top = feed.scrollTop;
-  const height = feed.scrollHeight;
-  state.cursor = m.cursor;
-  $("older").hidden = !m.cursor;
-  const previous = m.earlier ? Array.from(box.childNodes) : [];
-  if (m.earlier) pauseFollow();
-  box.replaceChildren();
-  if (!m.turns.length && !m.earlier) note("No text in this part. Claude still resumes the saved session.");
-  for (const turn of m.turns) line(turn.role, turn.text);
-  if (m.earlier) {
-    box.append(...previous);
-    feed.scrollTop = top + feed.scrollHeight - height;
-  } else {
-    scroll(true);
-    focusDraft();
-  }
+function repliesOnly(on: boolean): void {
+  document.body.classList.toggle("replies-only", on);
+  $("steps").setAttribute("aria-pressed", String(on));
+  $("steps").title = on ? "Show every step" : "Show replies only";
+  scroll();
 }
 
 function update(m: ToWebview): void {
   switch (m.kind) {
     case "init":
       state.folder = m.folder;
+      state.root = m.root;
+      useSelection(m.selection);
       $("folder").textContent = m.folder;
-      if (m.cliVersion) $("folder").title = `Claude CLI ${m.cliVersion}`;
+      show(m.sessionId);
+      return;
+    case "cli":
+      $("folder").title = `Claude CLI ${m.version}`;
+      return;
+    case "focus":
+      window.focus();
+      focusDraft();
       return;
     case "busy":
       setBusy(m.busy);
@@ -106,6 +125,7 @@ function update(m: ToWebview): void {
       state.activeProfile = m.activeId;
       renderAccounts();
       renderSidebar(select);
+      persist();
       return;
     case "sessions":
       state.sessions = m.sessions;
@@ -113,28 +133,44 @@ function update(m: ToWebview): void {
       renderAccounts();
       return;
     case "history":
-      showHistory(m);
+      if (m.sessionId !== state.sessionId) return;
+      state.cursor = m.cursor;
+      $("older").hidden = !m.cursor;
+      showHistory(m.items, m.earlier);
+      if (!m.earlier) focusDraft();
       return;
-    case "file":
-      insertFile(m.path);
+    case "capabilities":
+      if (m.profileId === state.activeProfile) setCapabilities(m);
+      return;
+    case "files":
+      showFiles(m.query, m.files);
+      return;
+    case "images":
+      void addImages(m.images);
+      return;
+    case "compacted":
+      note("Claude summarized the conversation to free up space");
+      return;
+    case "references":
+      insertReferences(m.references);
       return;
     case "turnStart":
       modeNote();
       hideLimit();
-      startTurn();
+      startTurn(m.profileLabel);
       state.submitted = true;
       state.started = Date.now();
       state.lastPrompt = m.prompt;
-      replyBy = m.profileLabel;
-      forgetDraft(state.sessionId, m.prompt);
+      sentImages = takeDraft(state.sessionId, m.prompt);
       setStatus(`Starting Claude as ${m.profileLabel}…`);
       $("stop").hidden = false;
       $("send").hidden = true;
       if (m.switched) note(`Continuing as ${m.profileLabel}`);
-      line("user", m.prompt);
+      prompt(m.prompt, thumbnails(sentImages));
       return;
     case "model":
       state.model = m.model;
+      renderModel();
       if ($<HTMLSelectElement>("mode").value === "auto")
         modeNote(m.mode === "auto" ? "Auto active · Claude reviews commands and edits." : `Auto requested · Claude reports ${m.mode}.`);
       return;
@@ -142,11 +178,11 @@ function update(m: ToWebview): void {
       if ($<HTMLSelectElement>("mode").value === "auto" && m.mode !== "auto")
         modeNote(`Auto requested · Claude reports ${m.mode}.`);
       return;
-    case "activity":
-      setStatus(m.text);
+    case "thinking":
+      thinking();
       return;
     case "delta":
-      delta(m.block, m.text, replyBy);
+      delta(m.block, m.text);
       return;
     case "tool":
       tool(m.tool);
@@ -158,10 +194,10 @@ function update(m: ToWebview): void {
       dismissRequest(m.token);
       return;
     case "turnEnd":
-      finishTurn();
+      if (!hasReply()) reply(m.reply || "Done.");
+      finishTurn(m.durationMs ?? Date.now() - state.started);
       state.sessionId = m.sessionId;
-      if (!hasReply()) line("assistant", m.reply || "Done.", replyBy);
-      note(`Completed in ${seconds(m.durationMs ?? Date.now() - state.started)}`);
+      persist();
       renderSidebar(select);
       renderAccounts();
       return;
@@ -174,9 +210,9 @@ function update(m: ToWebview): void {
     case "error":
       if (m.turnFailed && state.submitted) {
         finishTurn();
-        restoreDraft(state.lastPrompt);
+        restoreDraft(state.lastPrompt, sentImages);
       }
-      line("error", m.message);
+      failure(m.message);
       if (m.limitReached) {
         showLimit(m.message);
         scroll(true);
@@ -186,20 +222,36 @@ function update(m: ToWebview): void {
 }
 
 hydrateIcons();
-$("newShortcut").textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌥ N" : "Alt+N";
+$("newShortcut").textContent = isMac ? "⌥ N" : "Alt+N";
 initFeed();
+repliesOnly(savedChat().view === "replies");
+$("steps").addEventListener("click", () => {
+  repliesOnly(!document.body.classList.contains("replies-only"));
+  persist();
+});
 initAccounts();
+initModels();
 initSidebar(select);
 initComposer(() => select(""));
 $("older").addEventListener("click", () => {
   if (!state.busy && state.cursor) emit({ type: "history", sessionId: state.sessionId, before: state.cursor });
 });
 for (const id of ["new", "quick"]) $(id).addEventListener("click", () => select(""));
+$("newTab").addEventListener("click", () => emit({ type: "openTab", sessionId: "" }));
+window.addEventListener("blur", () => emit({ type: "focus", focused: false }));
+window.addEventListener("focus", () => {
+  emit({ type: "focus", focused: true });
+  if (document.activeElement === document.body) focusDraft();
+});
 $("refresh").addEventListener("click", () => emit({ type: "refresh" }));
 window.addEventListener("message", (event: MessageEvent<ToWebview>) => update(event.data));
 renderAccounts();
 renderSidebar(select);
 setStatus(idleStatus());
 if (preview) startPreview(update);
-else emit({ type: "ready" });
+else {
+  const { sessionId, profileId } = savedChat();
+  if (document.hasFocus()) emit({ type: "focus", focused: true });
+  emit({ type: "ready", sessionId, profileId });
+}
 focusDraft();

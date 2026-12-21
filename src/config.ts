@@ -47,7 +47,10 @@ export const STRIPPED_ENV = /^(ANTHROPIC_|CLAUDE_|CLAUDECODE)/i;
 export const LIMITS = {
   toolOutput: 20_000,
   historyMessage: 32_000,
-  historyPage: 24,
+  historyPage: 80,
+  historyTool: 6_000,
+  diffLines: 400,
+  diffLine: 600,
   historyBytes: 4 * 1024 * 1024,
   titleScanBytes: 131_072,
   title: 180,
@@ -55,18 +58,45 @@ export const LIMITS = {
   stopGraceMs: 1_500,
   cliTimeoutMs: 20_000,
   projectFolderName: 200,
+  tabTitle: 40,
+  snippet: 20_000,
+  lockWaitMs: 2_000,
+  viewWaitMs: 3_000,
+  commandDescription: 240,
+  imageFileBytes: 20 * 1024 * 1024,
+  reply: 8_000,
+  fileList: 20_000,
+  fileListBytes: 64 * 1024 * 1024,
+  fileListAgeMs: 10_000,
+  fileMatches: 30,
 };
 
 export const STATE_KEYS = {
   profiles: "baton.profiles.v1",
   lastProfile: "baton.lastProfile",
+  lastModel: "baton.lastModel",
   consentPrefix: "baton.consent.",
 };
 
 export const SETTINGS_SECTION = "baton";
 export const SETTING_CLI_PATH = "cliPath";
+export const SETTING_LOCATION = "location";
+export const SETTING_LOCK_GROUP = "lockEditorGroup";
+export const LOCATION_SIDEBAR = "sidebar";
+
+export const VIEWS = {
+  primary: "baton.sidebar",
+  secondary: "baton.sidebarSecondary",
+};
+export const CONTEXT_NO_SECONDARY = "baton.noSecondarySidebar";
+export const SECONDARY_SIDEBAR_VERSION = "1.106.0";
 
 export const COMMANDS = {
+  newChat: "baton.newChat",
+  dock: "baton.openInSidebar",
+  toggleFocus: "baton.toggleFocus",
+  addSelection: "baton.addSelection",
+  addFile: "baton.addFile",
   open: "baton.open",
   terminal: "baton.openTerminal",
   addAccount: "baton.addAccount",

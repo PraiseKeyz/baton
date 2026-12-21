@@ -1,5 +1,7 @@
 const DAY = 86_400_000;
 
+export const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
 export type DayGroup = "Today" | "Yesterday" | "Previous 7 days" | "Earlier";
 
 function startOfToday(): number {

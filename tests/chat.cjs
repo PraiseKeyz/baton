@@ -1,37 +1,9 @@
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+const { PROFILES, SESSIONS, renderPage } = require("./fixtures/page.cjs");
 
-const root = path.resolve(__dirname, "..");
 const shots = process.env.BATON_SCREENSHOTS;
-
-function renderPage() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "baton-chat-"));
-  const url = (...parts) => pathToFileURL(path.join(root, ...parts)).href;
-  const html = fs
-    .readFileSync(path.join(root, "media/chat.html"), "utf8")
-    .replace("{{csp}}", "default-src 'none'; style-src file:; script-src file:")
-    .replaceAll("{{nonce}}", "test")
-    .replace("{{css}}", url("media/chat.css"))
-    .replace("{{js}}", url("media/chat.js"))
-    .replace("{{markdown}}", url("vendor/markdown.js"));
-  const file = path.join(dir, "chat.html");
-  fs.writeFileSync(file, html);
-  return pathToFileURL(file).href;
-}
-
-const PROFILES = [
-  { id: "default", label: "Default", isDefault: true, state: "signedOut" },
-  { id: "work", label: "Work", isDefault: false, state: "signedIn", email: "me@company.example", orgName: "Company", plan: "max" },
-  { id: "personal", label: "Personal", isDefault: false, state: "signedIn", email: "me@example.com", orgName: "Personal", plan: "pro" },
-];
-const SESSIONS = [
-  { id: "s1", title: "Fix checkout", time: Date.now(), size: 2_000_000, ownerProfileId: "work", ownerLabel: "Work" },
-  { id: "s2", title: "Plan the dashboard", time: Date.now() - 90_000_000, size: 300_000, ownerProfileId: "personal", ownerLabel: "Personal" },
-];
 
 (async () => {
   const page = renderPage();
@@ -49,21 +21,65 @@ const SESSIONS = [
       p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       await p.addInitScript((theme) => {
         window.events = [];
-        window.acquireVsCodeApi = () => ({ postMessage: (m) => window.events.push(m) });
+        window.saved = { sessionId: "s2", profileId: "work", mode: "read", draft: "Saved draft" };
+        window.acquireVsCodeApi = () => ({
+          postMessage: (m) => m.type !== "focus" && window.events.push(m),
+          getState: () => window.saved,
+          setState: (s) => {
+            window.saved = s;
+          },
+        });
         document.addEventListener("DOMContentLoaded", () => document.body.classList.add(`vscode-${theme}`));
       }, theme);
       await p.goto(page);
       const push = (data) => p.evaluate((data) => window.dispatchEvent(new MessageEvent("message", { data })), data);
       const last = () => p.evaluate(() => window.events.at(-1));
       const shot = (name) => shots && p.screenshot({ path: path.join(shots, `${width}-${theme}-${name}.png`) });
-      assert.equal((await last()).type, "ready");
+      assert.deepEqual(await last(), { type: "ready", sessionId: "s2", profileId: "work" });
+      assert.equal(await p.inputValue("#draft"), "Saved draft");
+      assert.equal(await p.inputValue("#mode"), "read");
+      await p.selectOption("#mode", "ask");
+      await p.fill("#draft", "");
 
-      await push({ kind: "init", folder: "demo" });
+      await push({ kind: "init", folder: "demo", root: "/demo", sessionId: "" });
       await push({ kind: "busy", busy: false });
       await push({ kind: "profiles", profiles: PROFILES, activeId: "work" });
       await push({ kind: "sessions", sessions: SESSIONS });
       assert.equal(await p.innerText("#whoLabel"), "Work");
       await shot("empty");
+
+      await push({
+        kind: "references",
+        references: [
+          { path: "src/a.ts", lines: [3, 9] },
+          { path: "src", folder: true },
+          { path: "b.md", lines: [1, 1], snippet: "```js\n```" },
+        ],
+      });
+      assert.equal(
+        await p.inputValue("#draft"),
+        'Project file: "src/a.ts", lines 3-9\nProject folder: "src"\nProject file: "b.md", line 1, with unsaved changes:\n````\n```js\n```\n````\n',
+      );
+      await p.waitForFunction(() => window.saved.root === "/demo" && window.saved.draft.startsWith("Project file"));
+
+      if (width === 380) {
+        await p.setViewportSize({ width: 290, height: 760 });
+        const box = async (id) => p.locator(id).boundingBox();
+        const [frame, send, headline] = [await box(".box"), await box("#send"), await box("#headline")];
+        assert.equal(send.width, 34);
+        assert(send.x + send.width <= frame.x + frame.width - 8);
+        assert(headline.width >= 110);
+        assert.equal(await p.evaluate(() => document.body.scrollWidth <= innerWidth), true);
+        await shot("sidebar");
+        await p.setViewportSize({ width, height: 760 });
+      }
+
+      await p.click("#newTab");
+      assert.deepEqual(await last(), { type: "openTab", sessionId: "" });
+      if (width <= 760) await p.click("#open");
+      await p.click(".thread:has-text('Fix checkout')", { modifiers: ["ControlOrMeta"] });
+      assert.deepEqual(await last(), { type: "openTab", sessionId: "s1" });
+      if (width <= 760) await p.mouse.click(width - 10, 300);
 
       await p.fill("#draft", "Test");
       await p.keyboard.press("Shift+Enter");
@@ -90,18 +106,45 @@ const SESSIONS = [
         kind: "permission",
         request: { name: "Edit", token: "2", input: { file_path: "a.ts", old_string: "old", new_string: "new" } },
       });
+      assert.match(await p.innerText("#payload .del"), /old/);
+      assert.match(await p.innerText("#payload .add"), /new/);
+      await shot("permission-edit");
       await p.click("#allow");
       assert.deepEqual(await last(), { type: "decision", token: "2", allow: true });
       await push({ kind: "dismiss", token: "2" });
       await push({ kind: "tool", tool: { id: "t", state: "Completed", output: "ok" } });
-      await p.click(".tool summary");
+      const diff = { added: 2, removed: 1, hunks: [{ start: 4, lines: [" x", "-old", "+new", "+more"] }] };
+      await push({ kind: "thinking" });
+      await push({ kind: "thinking" });
+      await push({
+        kind: "tool",
+        tool: { id: "e", name: "Edit", state: "Requested", input: { file_path: "/demo/src/a.ts", old_string: "old", new_string: "new" } },
+      });
+      await push({ kind: "tool", tool: { id: "e", state: "Completed", output: "done", diff } });
+      await push({ kind: "delta", block: "2:0", text: "Finished" });
       await p.fill("#draft", "next prompt");
       await push({ kind: "turnEnd", sessionId: "s1", reply: "Hello world" });
       await push({ kind: "busy", busy: false });
       assert.equal(await p.inputValue("#draft"), "next prompt");
-      assert.equal(await p.locator(".markdown").count(), 1);
-      assert.match(await p.innerText(".markdown"), /Hello world/);
+      assert.equal(await p.locator(".turn").count(), 1);
+      assert.equal(await p.locator(".speaker").count(), 1);
+      assert.equal(await p.locator(".thinking").count(), 1);
+      assert.equal(await p.locator(".markdown").count(), 2);
+      assert.match(await p.innerText(".markdown >> nth=0"), /Hello world/);
       assert.match(await p.innerText(".speaker"), /Work/);
+      assert.deepEqual(await p.locator(".tool .diff .num").allInnerTexts(), ["4", "5", "5", "6"]);
+      assert.match(await p.innerText(".facts"), /2 steps · 1 file changed/);
+      assert.match(await p.innerText(".facts .counts"), /\+2\s*−1/);
+      await p.click(".summary .file");
+      assert.deepEqual(await last(), { type: "openFile", path: "/demo/src/a.ts", line: undefined });
+      await p.click(".tool .file");
+      assert.deepEqual(await last(), { type: "openFile", path: "/demo/src/a.ts", line: 4 });
+      await p.click("#steps");
+      assert.equal(await p.locator(".step:visible").count(), 1);
+      assert.match(await p.innerText(".reply:visible"), /Finished/);
+      await p.waitForFunction(() => window.saved.view === "replies");
+      await p.click("#steps");
+      assert.equal(await p.locator(".step:visible").count(), 5);
       assert.equal(await p.evaluate(() => document.body.scrollWidth <= innerWidth), true);
       await shot("reply");
 
@@ -149,6 +192,30 @@ const SESSIONS = [
       await shot("accounts");
       await p.click(".profile:has-text('Default') button:has-text('Sign in')");
       assert.deepEqual(await last(), { type: "signIn", profileId: "default" });
+
+      await p.keyboard.press("Escape");
+      await push({ kind: "init", folder: "demo", root: "/demo", sessionId: "s1" });
+      const ran = (id) => ({ kind: "tool", tool: { id, name: "Bash", state: "Completed", input: { command: id }, output: id } });
+      await push({
+        kind: "history",
+        sessionId: "s1",
+        cursor: 9,
+        earlier: false,
+        items: [ran("b"), { kind: "text", text: "Second" }, { kind: "note", text: "Continued as Personal" }, { kind: "text", text: "Third" }],
+      });
+      assert.equal(await p.locator(".turn").count(), 2);
+      await push({
+        kind: "history",
+        sessionId: "s1",
+        cursor: 0,
+        earlier: true,
+        items: [{ kind: "user", text: "Question", time: Date.now() }, { kind: "text", text: "First" }, ran("a")],
+      });
+      assert.equal(await p.locator(".turn").count(), 2);
+      assert.equal(await p.locator(".turn >> nth=0 >> .step").count(), 4);
+      assert.match(await p.innerText(".facts >> nth=0"), /2 steps/);
+      assert.equal(await p.isVisible("#older"), false);
+      await shot("history");
 
       assert.deepEqual(errors, []);
       console.log(width, theme, "passed");

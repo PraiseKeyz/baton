@@ -1,7 +1,7 @@
 {
   "name": "baton-accounts",
   "displayName": "Baton: Multi-Account Chat (Powered by Claude)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "praisekeyz",
   "description": "Several Claude accounts signed in at once. Pick which one answers, and carry a conversation from one account to another, in a native VS Code chat panel.",
   "license": "MIT",
@@ -53,7 +53,34 @@
         "command": "baton.open",
         "title": "Open Chat",
         "category": "Baton",
-        "icon": "$(comment-discussion)"
+        "icon": "media/icon.svg"
+      },
+      {
+        "command": "baton.newChat",
+        "title": "New Chat in a Tab",
+        "category": "Baton",
+        "icon": "$(add)"
+      },
+      {
+        "command": "baton.openInSidebar",
+        "title": "Open in Sidebar",
+        "category": "Baton",
+        "icon": "$(layout-sidebar-right)"
+      },
+      {
+        "command": "baton.toggleFocus",
+        "title": "Switch Between Code and Chat",
+        "category": "Baton"
+      },
+      {
+        "command": "baton.addSelection",
+        "title": "Add to Baton",
+        "category": "Baton"
+      },
+      {
+        "command": "baton.addFile",
+        "title": "Add File to Baton",
+        "category": "Baton"
       },
       {
         "command": "baton.manageAccounts",
@@ -71,9 +98,124 @@
         "category": "Baton"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "baton.addFile",
+          "when": "false"
+        },
+        {
+          "command": "baton.addSelection",
+          "when": "editorIsOpen && resourceScheme == file"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "baton.open",
+          "group": "navigation",
+          "when": "activeWebviewPanelId != 'baton.chat'"
+        },
+        {
+          "command": "baton.newChat",
+          "group": "navigation",
+          "when": "activeWebviewPanelId == 'baton.chat'"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "baton.newChat",
+          "group": "navigation",
+          "when": "view == baton.sidebar || view == baton.sidebarSecondary"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "baton.addSelection",
+          "group": "1_baton",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "baton.addFile",
+          "group": "2_baton",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "baton.addFile",
+          "group": "5_baton",
+          "when": "resourceScheme == file && !explorerResourceIsRoot"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "baton.toggleFocus",
+        "key": "alt+shift+j"
+      },
+      {
+        "command": "baton.addSelection",
+        "key": "alt+shift+k",
+        "when": "editorTextFocus && resourceScheme == file"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "baton",
+          "title": "Baton",
+          "icon": "media/icon.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "batonSecondary",
+          "title": "Baton",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "baton": [
+        {
+          "type": "webview",
+          "id": "baton.sidebar",
+          "name": "Chat",
+          "when": "baton.noSecondarySidebar"
+        }
+      ],
+      "batonSecondary": [
+        {
+          "type": "webview",
+          "id": "baton.sidebarSecondary",
+          "name": "Chat",
+          "when": "!baton.noSecondarySidebar"
+        }
+      ]
+    },
     "configuration": {
       "title": "Baton",
       "properties": {
+        "baton.location": {
+          "type": "string",
+          "enum": [
+            "tab",
+            "sidebar"
+          ],
+          "enumDescriptions": [
+            "Open Baton in an editor tab beside your code.",
+            "Open Baton docked in the sidebar."
+          ],
+          "default": "tab",
+          "description": "Where Baton opens."
+        },
+        "baton.lockEditorGroup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Lock Baton's editor group when it opens beside your code, so files you open don't replace the chat."
+        },
         "baton.cliPath": {
           "type": "string",
           "default": "",
@@ -91,9 +233,11 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "npm run build && node --test \"tests/unit/*.test.cjs\"",
-    "test:chat": "npm run build:webview && node tests/chat.cjs",
+    "test:chat": "npm run build:webview && node tests/chat.cjs && node tests/composer.cjs && node tests/responsive.cjs",
+    "test:vscode": "npm run build && node tests/vscode.cjs",
     "test:cli": "npm run build:host && node tests/loopback.cjs",
     "icon": "node scripts/render-icon.cjs",
+    "screenshots": "npm run build:webview && node scripts/screenshots.cjs",
     "check": "npm run lint && npm run typecheck && npm test",
     "package": "npm run check && vsce package --no-dependencies --out baton.vsix",
     "vscode:prepublish": "npm run build"
@@ -108,6 +252,7 @@
     "typescript": "5.9.3"
   },
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onWebviewPanel:baton.chat"
   ]
 }

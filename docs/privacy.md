@@ -18,6 +18,7 @@ Baton makes no other network requests. It has no telemetry, analytics or crash r
 | The names of your accounts and their profile folder paths | VS Code's global extension storage |
 | The last account you used | VS Code's global extension storage |
 | Your consent answers, saved as one-way hashes of account, organization, project and conversation | VS Code's per-workspace extension storage |
+| Each open chat's project folder, conversation ID, account, permission mode and unsent message, so it can come back after a restart | VS Code's per-workspace storage |
 | One profile folder per added account, holding Claude Code's own files for that account | `~/.baton-accounts/profiles/` |
 
 Baton never reads, copies or stores sign-in tokens. Claude Code keeps them in the macOS Keychain, or in a credentials file inside each profile folder on Windows and Linux.

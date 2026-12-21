@@ -23,9 +23,13 @@ Every release is also attached to a GitHub release as a `.vsix` file.
 
 The release workflow skips Open VSX if `OVSX_PAT` is missing. If publishing to the Marketplace fails, the workflow stops before it creates the GitHub release. Fix the cause, then re-run the workflow.
 
+## When to release
+
+Pushing to `main` publishes nothing. Only a `v*` tag does. Collect finished work under **Unreleased** in `CHANGELOG.md`, try it with `npm run package`, and release it together. Release a patch in between only for a serious problem.
+
 ## Cutting a release
 
-1. Make sure `main` is green in CI.
+1. Make sure `main` is green in CI, and that `npm run test:vscode` passes.
 2. Update `CHANGELOG.md`: move the changes under a new version heading with today's date.
 3. Update the version:
    ```sh

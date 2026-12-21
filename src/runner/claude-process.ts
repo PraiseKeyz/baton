@@ -3,9 +3,13 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { LIMITS } from "../config";
 import { parseJson } from "../util/json";
-import { canModify, MODIFY_TOOLS, type PermissionMode, READ_TOOLS } from "./args";
+import type { ImageAttachment } from "../panel/image";
+import { type PermissionMode, toolsFor } from "./args";
 import type { CliEvent, ContentBlock, ResultEvent, ToolInput } from "./cli-events";
-import type { TurnEvent } from "./turn-events";
+import { PLAN_TOOL, QUESTION_TOOL } from "./modes";
+import { isPlanFile } from "./plan-file";
+import { clip, resultAnswers, resultDiff, resultText } from "./tool-result";
+import type { DecisionReply, TurnEvent } from "./turn-events";
 
 export interface ChildLike {
   stdin: Writable | null;
@@ -24,21 +28,27 @@ interface PendingTurn {
 
 const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/;
 const DENY_MESSAGE = "Permission denied by Baton. Do not retry this operation.";
+const DENY_MESSAGES: Record<string, string> = {
+  [QUESTION_TOOL]: "The user skipped these questions. Continue with your best judgment and say what you assumed.",
+  [PLAN_TOOL]: "The user wants to keep planning. Do not start the work. Ask what they would like to change.",
+};
 
 export class ClaudeProcess {
   private turn: PendingTurn | undefined;
-  private readonly permissions = new Map<string, { token: string; input: ToolInput }>();
+  private readonly permissions = new Map<string, { token: string; name: string; input: ToolInput }>();
   private readonly seen = new Set<string>();
   private readonly exitListeners: (() => void)[] = [];
   private message = 0;
   private stopping = false;
   private closed = false;
+  private planApproved = false;
   private failure = "";
 
   constructor(
     private readonly child: ChildLike,
     private readonly mode: PermissionMode,
     private readonly sink: (event: TurnEvent) => void,
+    private readonly plansDir?: string,
   ) {
     const stdout = child.stdout;
     if (!stdout || !child.stdin) throw new Error("Claude process has no pipes.");
@@ -58,6 +68,10 @@ export class ClaudeProcess {
     return !this.closed && !this.stopping;
   }
 
+  get leftPlanMode(): boolean {
+    return this.mode === "plan" && this.planApproved;
+  }
+
   get busy(): boolean {
     return this.turn !== undefined;
   }
@@ -66,7 +80,7 @@ export class ClaudeProcess {
     this.exitListeners.push(listener);
   }
 
-  send(text: string): Promise<ResultEvent> {
+  send(text: string, images: ImageAttachment[] = []): Promise<ResultEvent> {
     if (!this.alive) return Promise.reject(new Error("Claude is not running."));
     if (this.turn) return Promise.reject(new Error("Claude is still answering."));
     return new Promise<ResultEvent>((resolve, reject) => {
@@ -75,16 +89,23 @@ export class ClaudeProcess {
         type: "user",
         session_id: "",
         parent_tool_use_id: null,
-        message: { role: "user", content: text },
+        message: { role: "user", content: images.length ? this.withImages(text, images) : text },
       });
     });
   }
 
-  decide(token: string, allow: boolean): void {
+  private withImages(text: string, images: ImageAttachment[]): object[] {
+    return [
+      ...images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } })),
+      ...(text.trim() ? [{ type: "text", text }] : []),
+    ];
+  }
+
+  decide(token: string, allow: boolean, reply: DecisionReply = {}): void {
     if (!this.turn || this.stopping) return;
     for (const [id, entry] of this.permissions)
       if (entry.token === token) {
-        this.respond(id, allow);
+        this.respond(id, allow, reply);
         return;
       }
   }
@@ -144,10 +165,11 @@ export class ClaudeProcess {
     this.handle(event);
   }
 
-  private respond(requestId: string, allow: boolean): void {
+  private respond(requestId: string, allow: boolean, reply: DecisionReply = {}): void {
     const entry = this.permissions.get(requestId);
     if (!entry) return;
     this.permissions.delete(requestId);
+    if (allow && entry.name === PLAN_TOOL) this.planApproved = true;
     this.sink({ kind: "dismiss", token: entry.token });
     this.write({
       type: "control_response",
@@ -155,16 +177,17 @@ export class ClaudeProcess {
         subtype: "success",
         request_id: requestId,
         response: allow
-          ? { behavior: "allow", updatedInput: entry.input }
-          : { behavior: "deny", message: DENY_MESSAGE },
+          ? {
+              behavior: "allow",
+              updatedInput: entry.name === QUESTION_TOOL ? { ...entry.input, answers: reply.answers ?? {} } : entry.input,
+            }
+          : { behavior: "deny", message: reply.feedback?.trim() || (DENY_MESSAGES[entry.name] ?? DENY_MESSAGE) },
       },
     });
   }
 
   private permitted(name: string | undefined, input: ToolInput): boolean {
-    if (!name) return false;
-    const allowed = READ_TOOLS.includes(name) || (canModify(this.mode) && MODIFY_TOOLS.includes(name));
-    if (!allowed || input.run_in_background) return false;
+    if (!name || !toolsFor(this.mode).includes(name) || input.run_in_background) return false;
     if (name !== "Bash") return true;
     return typeof input.command === "string" && Boolean(input.command.trim()) && !CONTROL_CHARS.test(input.command);
   }
@@ -175,9 +198,13 @@ export class ClaudeProcess {
     const request = event.request;
     const input = request?.input ?? {};
     const token = randomUUID();
-    this.permissions.set(requestId, { token, input });
+    this.permissions.set(requestId, { token, name: request?.tool_name ?? "", input });
     if (request?.subtype !== "can_use_tool" || !request.input || !this.permitted(request.tool_name, input)) {
       this.respond(requestId, false);
+      return;
+    }
+    if (isPlanFile(request.tool_name, input, this.plansDir)) {
+      this.respond(requestId, true);
       return;
     }
     this.sink({
@@ -186,16 +213,16 @@ export class ClaudeProcess {
     });
   }
 
-  private toolResult(block: ContentBlock): void {
+  private toolResult(block: ContentBlock, details: unknown): void {
     if (!block.tool_use_id) return;
-    const body = typeof block.content === "string" ? block.content : JSON.stringify(block.content ?? "");
     this.sink({
       kind: "tool",
       tool: {
         id: block.tool_use_id,
         state: block.is_error ? "Failed" : "Completed",
-        output:
-          body.length > LIMITS.toolOutput ? `${body.slice(0, LIMITS.toolOutput)}\n… output truncated` : body,
+        output: clip(resultText(block.content), LIMITS.toolOutput),
+        diff: resultDiff(details),
+        answers: resultAnswers(details),
       },
     });
   }
@@ -216,6 +243,7 @@ export class ClaudeProcess {
       case "system":
         if (event.subtype === "init")
           this.sink({ kind: "model", model: event.model ?? "", mode: event.permissionMode ?? "unknown" });
+        if (event.subtype === "compact_boundary") this.sink({ kind: "compacted" });
         if (event.subtype === "status" && event.permissionMode)
           this.sink({ kind: "mode", mode: event.permissionMode });
         return;
@@ -230,7 +258,7 @@ export class ClaudeProcess {
         if (stream.type === "content_block_start" && stream.content_block) {
           const c = stream.content_block;
           if (c.type === "tool_use" && c.id) this.sink({ kind: "tool", tool: { id: c.id, name: c.name, state: "Preparing" } });
-          if (c.type === "thinking") this.sink({ kind: "activity", text: "Thinking…" });
+          if (c.type === "thinking") this.sink({ kind: "thinking" });
           if (c.type === "text" && c.text) {
             this.seen.add(block);
             this.sink({ kind: "delta", block, text: c.text });
@@ -265,7 +293,7 @@ export class ClaudeProcess {
         return;
       case "user":
         if (Array.isArray(event.message?.content))
-          for (const c of event.message.content) if (c.type === "tool_result") this.toolResult(c);
+          for (const c of event.message.content) if (c.type === "tool_result") this.toolResult(c, event.tool_use_result);
         return;
       case "result": {
         const turn = this.turn;
