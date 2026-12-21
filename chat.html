@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-relaylocal'"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --base: #121518;
+        --side: #0d1012;
+        --line: #292e32;
+        --muted: #989fa8;
+        --mint: #94e4c4;
+        --raised: #1b2024;
+      }
+      body {
+        margin: 0;
+        background: var(--base);
+        color: #edf0f1;
+        font:
+          13px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #ffffff0c;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 1px solid var(--mint);
+        outline-offset: 1px;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+        stroke: currentColor;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.65;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .cut {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      small {
+        font-size: 11px;
+      }
+      aside {
+        background: var(--side);
+        width: clamp(245px, 25vw, 310px);
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+        padding: 0 13px;
+      }
+      .brand {
+        height: 65px;
+        font-size: 19px;
+        font-weight: 620;
+        letter-spacing: -0.6px;
+        padding: 0 5px;
+        flex: none;
+      }
+      .logo {
+        color: var(--mint);
+        width: 27px;
+        height: 27px;
+        stroke-width: 2.6;
+      }
+      .primary {
+        background: var(--mint);
+        color: #0d2b22;
+        font-weight: 600;
+        padding: 10px 13px;
+      }
+      .primary:hover {
+        background: #b1f5d9;
+        color: #0d2b22;
+      }
+      kbd {
+        font: 11px inherit;
+        opacity: 0.65;
+      }
+      .search {
+        margin: 13px 0 3px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        padding: 8px 10px;
+      }
+      .search:focus-within {
+        border-color: #538571;
+      }
+      .search input {
+        color: white;
+        outline: none;
+        width: 100%;
+      }
+      #history {
+        overflow: auto;
+        flex: 1;
+        padding-bottom: 18px;
+        scrollbar-width: thin;
+      }
+      .group {
+        font-weight: 550;
+        font-size: 11px;
+        color: var(--muted);
+        margin: 21px 8px 6px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .thread {
+        display: flex;
+        width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+        align-items: baseline;
+        padding: 9px 10px;
+        margin: 2px 0;
+        color: #c8cdd3;
+      }
+      .thread span {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        flex: 1;
+      }
+      .thread small {
+        font-size: 10px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .thread.active {
+        color: #bcf4de;
+        background: #19312b;
+        box-shadow: inset 2px 0 var(--mint);
+      }
+      #account {
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+        min-height: 68px;
+        width: 100%;
+        text-align: left;
+      }
+      .avatar {
+        background: #282e34;
+        border: 1px solid #3e464f;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+        flex: none;
+        font-weight: 600;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      header {
+        padding: 0 19px;
+        border-bottom: 1px solid var(--line);
+        height: 65px;
+        flex: none;
+      }
+      #headline {
+        font-weight: 550;
+        font-size: 14px;
+      }
+      .project {
+        font-size: 11px;
+        color: var(--muted);
+        gap: 5px;
+      }
+      .project svg {
+        width: 13px;
+        height: 13px;
+      }
+      #feed {
+        overflow: auto;
+        min-height: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        scrollbar-width: thin;
+      }
+      .wrap {
+        width: min(790px, 92%);
+        margin-inline: auto;
+      }
+      #empty {
+        margin-block: auto;
+        padding: 34px 0;
+        text-align: center;
+      }
+      .emblem {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 22px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        background: radial-gradient(#203c34, transparent 68%);
+      }
+      .emblem:before,
+      .emblem:after {
+        content: "";
+        position: absolute;
+        border: 1px solid #87dbb84a;
+        inset: 6px;
+        border-radius: 25px;
+        transform: rotate(19deg);
+      }
+      .emblem:after {
+        transform: rotate(-14deg);
+        border-color: #87dbb826;
+      }
+      .emblem svg {
+        width: 42px;
+        height: 42px;
+      }
+      h1 {
+        font-size: clamp(22px, 3.1vw, 34px);
+        letter-spacing: -1.1px;
+        font-weight: 550;
+        margin: 0 0 7px;
+        line-height: 1.25;
+      }
+      p {
+        margin: 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 32px auto 0;
+        max-width: 680px;
+      }
+      .cards button {
+        border: 1px solid var(--line);
+        background: #181c20;
+        display: flex;
+        align-items: start;
+        text-align: left;
+        flex-direction: column;
+        padding: 16px;
+        border-radius: 13px;
+        font-weight: 550;
+      }
+      .cards button:hover {
+        background: #20262a;
+        border-color: #454f54;
+      }
+      .cards svg {
+        color: var(--mint);
+        margin-bottom: 8px;
+        width: 20px;
+        height: 20px;
+      }
+      .cards button:nth-child(2) svg {
+        color: #c2afff;
+      }
+      .cards button:last-child svg {
+        color: #f3bd87;
+      }
+      .cards small {
+        font-size: 12px;
+        font-weight: 400;
+      }
+      footer {
+        padding: 12px 0;
+      }
+      .box {
+        background: var(--raised);
+        border: 1px solid #363d43;
+        border-radius: 17px;
+        padding: 13px;
+        box-shadow: 0 6px 30px #0002;
+      }
+      .box:focus-within {
+        border-color: #608877;
+      }
+      textarea {
+        resize: none;
+        display: block;
+        width: 100%;
+        outline: none !important;
+        min-height: 65px;
+        max-height: 185px;
+        font-size: 14px;
+        line-height: 1.55;
+        padding: 3px 4px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #89929d;
+      }
+      #send {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+      }
+      #send svg {
+        stroke-width: 2.3;
+        width: 19px;
+        height: 19px;
+      }
+      #mode {
+        color: #bcc5cc;
+        background: #ffffff06;
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+      #mode[aria-pressed="true"] {
+        color: #ffcf99;
+        background: #392b20;
+      }
+      #stop {
+        background: #f3b8ac;
+        color: #322;
+      }
+      .foot {
+        padding: 9px 5px 0;
+        justify-content: space-between;
+      }
+      article {
+        padding: 16px 0;
+        font-size: 14px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      article.user {
+        margin-left: auto;
+        max-width: 89%;
+        padding: 12px 16px;
+        background: #242a30;
+        border-radius: 16px 16px 4px 16px;
+        width: fit-content;
+        margin-block: 20px;
+      }
+      article.error {
+        color: #ffb7a9;
+      }
+      .speaker {
+        color: var(--mint);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      code {
+        background: #ffffff0c;
+        padding: 2px 4px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      pre {
+        white-space: pre;
+        overflow: auto;
+        background: var(--side);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        font-size: 12px;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        margin: 18px auto;
+      }
+      dialog {
+        background: var(--raised);
+        border: 1px solid #383e46;
+        color: inherit;
+        width: min(395px, 92vw);
+        border-radius: 15px;
+        padding: 18px;
+        box-shadow: 0 20px 70px #0007;
+      }
+      dialog::backdrop,
+      #shade {
+        background: #0008;
+      }
+      dialog h3 {
+        margin: 0;
+      }
+      dialog section {
+        margin: 13px 0;
+      }
+      .profile {
+        border-block-start: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      .activeText {
+        color: var(--mint);
+      }
+      #shade {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+      }
+      body.closed aside {
+        display: none;
+      }
+      #open {
+        display: none;
+      }
+      body.closed #open {
+        display: flex;
+      }
+      @media (max-width: 760px) {
+        aside {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: min(310px, 89vw);
+          z-index: 2;
+        }
+        header {
+          height: 56px;
+          padding: 0 9px;
+        }
+        .cards {
+          gap: 6px;
+        }
+        .cards button {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 540px) {
+        .cards {
+          grid-template-columns: 1fr;
+          margin-top: 20px;
+        }
+        .cards button {
+          flex-direction: row;
+          align-items: center;
+          font-size: 12px;
+        }
+        .cards small,
+        .hint,
+        #detail {
+          display: none;
+        }
+        .cards svg {
+          margin: 0;
+          width: 16px;
+        }
+        .emblem {
+          margin-bottom: 14px;
+          transform: scale(0.8);
+        }
+        #empty {
+          padding: 18px 0;
+        }
+        .foot {
+          font-size: 11px;
+        }
+      }
+      #mode {
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px;
+        color: var(--mint);
+        font: inherit;
+        max-width: 45%;
+      }
+      .markdown {
+        white-space: normal;
+        line-height: 1.65;
+      }
+      .markdown :is(p, ul, ol, pre, blockquote, table) {
+        margin: 9px 0;
+      }
+      .markdown :is(ul, ol) {
+        padding-left: 24px;
+      }
+      .markdown :is(h1, h2, h3) {
+        font-size: 1.14em;
+        letter-spacing: -0.2px;
+        margin: 16px 0 5px;
+      }
+      .markdown h1 {
+        font-size: 1.35em;
+      }
+      .markdown table {
+        display: block;
+        overflow: auto;
+        border-collapse: collapse;
+      }
+      .markdown td,
+      .markdown th {
+        border: 1px solid #41464a;
+        padding: 5px 10px;
+      }
+      .markdown blockquote {
+        padding-left: 14px;
+        border-left: 2px solid var(--mint);
+        color: #bdc6d0;
+      }
+      .markdown pre code {
+        padding: 0;
+        background: none;
+        font: inherit;
+      }
+      .markdown pre,
+      .tool pre,
+      #payload {
+        font: 12px/1.6 var(--vscode-editor-font-family, monospace);
+      }
+      .copy {
+        display: block;
+        margin: 0 0 -8px auto;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .tool {
+        border: 1px solid var(--line);
+        background: #161a1e;
+        border-radius: 10px;
+        margin: 6px 0;
+        overflow: hidden;
+      }
+      .tool summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 10px 13px;
+        font-size: 12px;
+      }
+      .tool summary:after {
+        content: "›";
+        color: var(--muted);
+      }
+      .tool[open] summary:after {
+        transform: rotate(90deg);
+      }
+      .tool summary span {
+        font: 12px var(--vscode-editor-font-family, monospace);
+        color: #a6b0bb;
+      }
+      .tool pre {
+        border: 0;
+        border-radius: 0;
+        margin: 0;
+        max-height: 260px;
+      }
+      .tool[data-state="Completed"] small {
+        color: var(--mint);
+      }
+      .tool[data-state="Failed"] small {
+        color: #ffa99b;
+      }
+      #review {
+        padding: 13px 16px;
+        border: 1px solid #95744c;
+        background: #221f1c;
+        border-radius: 13px;
+        margin-bottom: 8px;
+        max-height: 45vh;
+        overflow: auto;
+      }
+      #review pre {
+        max-height: 22vh;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+      #review .row {
+        justify-content: flex-end;
+      }
+      #review:not([hidden]) + .box {
+        display: none;
+      }
+      #latest {
+        position: absolute;
+        top: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #2c3439;
+        font-size: 12px;
+        padding: 5px 14px;
+        border-radius: 22px;
+      }
+      footer {
+        position: relative;
+      }
+      #identity {
+        max-width: 42%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #status {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      body.running #status:before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background: var(--mint);
+        border-radius: 50%;
+        margin: 0 7px 1px 0;
+        animation: pulse 1.2s infinite alternate;
+      }
+      @keyframes pulse {
+        to {
+          opacity: 0.25;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.running #status:before {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shade" hidden></div>
+    <aside>
+      <div class="row brand">
+        <i data-icon="logo"></i><span class="grow">Relay</span
+        ><button
+          id="collapse"
+          title="Hide conversations"
+          data-icon="panel"
+        ></button>
+      </div>
+      <button class="primary" id="new">
+        <i data-icon="plus"></i
+        ><span class="grow" style="text-align: left">New conversation</span
+        ><kbd>⌥ N</kbd>
+      </button>
+      <label class="search row"
+        ><i data-icon="search"></i
+        ><input
+          id="query"
+          type="search"
+          placeholder="Search conversations"
+          aria-label="Search conversations"
+      /></label>
+      <div id="history"></div>
+      <button id="account">
+        <span id="initial" class="avatar">R</span
+        ><span class="grow"
+          ><span class="cut" id="email">Checking account…</span
+          ><small>Manage accounts</small></span
+        ><i data-icon="swap"></i>
+      </button>
+    </aside>
+    <main>
+      <header class="row">
+        <button id="open" data-icon="panel" title="Conversations"></button>
+        <div class="grow">
+          <div class="row project">
+            <i data-icon="folder"></i
+            ><span class="cut" id="folder">Workspace</span>
+          </div>
+          <div id="headline" class="cut">New conversation</div>
+        </div>
+        <small id="detail"></small
+        ><button
+          id="refresh"
+          title="Refresh account and conversations"
+          data-icon="refresh"
+        ></button
+        ><button id="quick" data-icon="plus" title="New conversation"></button
+        ><button id="people" title="Manage accounts" data-icon="user"></button>
+      </header>
+      <div id="feed">
+        <div class="wrap" id="empty">
+          <div class="emblem"><i data-icon="logo"></i></div>
+          <h1>What are we building?</h1>
+          <p class="muted">
+            Start with a prompt or pick up a project conversation.
+          </p>
+          <div class="cards">
+            <button
+              data-fill="Explain this project’s architecture and point out its main entry points."
+            >
+              <i data-icon="layers"></i>Explore project<small
+                >Map the codebase</small
+              >
+            </button>
+            <button
+              data-fill="Review the following code for bugs and edge cases: "
+            >
+              <i data-icon="code"></i>Review code<small
+                >Find potential issues</small
+              >
+            </button>
+            <button
+              data-fill="Help me plan this change before editing any files: "
+            >
+              <i data-icon="plan"></i>Plan a change<small
+                >Break work into steps</small
+              >
+            </button>
+          </div>
+        </div>
+        <button hidden id="older" style="align-self: center; flex: none">
+          Load earlier messages
+        </button>
+        <div class="wrap" id="messages"></div>
+      </div>
+      <footer class="wrap">
+        <button hidden id="latest">↓ Latest</button>
+        <div id="review" hidden role="region" aria-label="Tool permission">
+          <strong id="operation"></strong>
+          <pre id="payload"></pre>
+          <small id="warning"></small>
+          <div class="row">
+            <button id="deny">Deny</button
+            ><button class="primary" id="allow">Allow once</button
+            ><button id="abort">Stop</button>
+          </div>
+        </div>
+        <div class="box">
+          <small id="rulesInfo" hidden
+            >Claude rules · Allowed commands and edits may run without
+            asking.</small
+          >
+          <textarea
+            id="draft"
+            rows="2"
+            aria-label="Message Claude"
+            placeholder="Ask Claude about this project…"
+          ></textarea>
+          <div class="row">
+            <button
+              id="attach"
+              title="Reference a project file"
+              data-icon="plus"
+            ></button>
+            <select
+              id="mode"
+              aria-label="Permissions"
+              title="Auto lets Claude evaluate commands and edits. Claude rules uses saved permissions. Always ask requests approval for shell commands and edits."
+            >
+              <option value="ask">Always ask</option>
+              <option value="auto">Auto</option>
+              <option value="rules">Claude rules</option>
+              <option value="read">Read only</option>
+            </select>
+            <span class="grow"></span><small class="hint">Enter to send</small
+            ><button id="stop" hidden>Stop</button
+            ><button
+              id="send"
+              class="primary"
+              title="Send message"
+              data-icon="arrow"
+            ></button>
+          </div>
+        </div>
+        <div class="row foot">
+          <small id="status" role="status">Claude Code</small
+          ><small id="identity"></small>
+        </div>
+      </footer>
+    </main>
+    <dialog id="accounts">
+      <div class="row">
+        <h3 class="grow">Accounts</h3>
+        <button id="close" data-icon="close" title="Close"></button>
+      </div>
+      <p class="muted">
+        One shared Claude login. Sign in, then refresh to verify the active
+        account.
+      </p>
+      <section id="profiles"></section>
+      <div class="row">
+        <button id="add" class="primary grow">Add account</button
+        ><button id="verify">Refresh</button>
+      </div>
+    </dialog>
+    <script src="vendor/markdown.js" nonce="relaylocal"></script>
+    <script nonce="relaylocal">
+      const $ = (id) => document.getElementById(id),
+        el = (tag, cls, text) => {
+          const e = document.createElement(tag);
+          e.className = cls || "";
+          if (text) e.textContent = text;
+          return e;
+        };
+      const icons = {
+        logo: "M3 15 8 6h5L6 19 M11 18l7-13 M16 18h2l4-8",
+        panel: "M3 4h18v16H3z M9 4v16",
+        plus: "M12 5v14 M5 12h14",
+        search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+        swap: "M8 9l4-4 4 4 M8 15l4 4 4-4",
+        folder: "M3 5h7l2 2h9v12H3z",
+        refresh: "M20 10a8 8 0 1 0-2 8 M20 4v6h-6",
+        user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0",
+        layers: "M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",
+        code: "M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16",
+        plan: "M3 6l2 2 4-5 M12 6h9 M3 16l2 2 4-5 M12 16h9",
+        eye: "M2 12Q12-3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+        arrow: "M12 20V4 M5 11l7-7 7 7",
+        close: "M6 6l12 12 M18 6 6 18",
+      };
+      function icon(name) {
+        const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          ),
+          path = document.createElementNS(svg.namespaceURI, "path");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        if (name === "logo") svg.setAttribute("class", "logo");
+        path.setAttribute("d", icons[name]);
+        svg.append(path);
+        return svg;
+      }
+      document.querySelectorAll("[data-icon]").forEach((n) => {
+        const svg = icon(n.dataset.icon);
+        if (n.tagName === "I") n.replaceWith(svg);
+        else n.append(svg);
+      });
+      const preview = typeof acquireVsCodeApi !== "function",
+        api = preview ? null : acquireVsCodeApi();
+      let list = [],
+        profiles = [],
+        active = "",
+        id = "",
+        busy = false,
+        submitted = false;
+      const drafts = new Map(),
+        narrow = matchMedia("(max-width:760px)");
+      function emit(type, data = {}) {
+        if (preview) {
+          if (type === "recent")
+            note(
+              "Preview only · Open Relay in VS Code to read the conversation.",
+            );
+          else $("status").textContent = "Preview only · Open Relay in VS Code";
+          return;
+        }
+        api.postMessage({ type, ...data });
+      }
+      function drawer(open) {
+        document.body.classList.toggle("closed", !open);
+        $("shade").hidden = !open || !narrow.matches;
+      }
+      drawer(!narrow.matches);
+      narrow.onchange = () => drawer(!narrow.matches);
+      $("collapse").onclick = $("shade").onclick = () => drawer(false);
+      $("open").onclick = () => {
+        drawer(true);
+        $("query").focus();
+      };
+      function render() {
+        const current = list.find((s) => s.id === id);
+        $("headline").textContent = current?.title || "New conversation";
+        $("headline").title = current ? current.title + " · " + current.id : "";
+        $("detail").textContent = current?.label.split(" · ").pop() || "";
+        const history = $("history");
+        history.replaceChildren();
+        const q = $("query").value.toLowerCase().trim();
+        const day = new Date();
+        day.setHours(0, 0, 0, 0);
+        let last = "";
+        for (const s of list.filter((s) =>
+          (s.title + " " + s.id).toLowerCase().includes(q),
+        )) {
+          const diff = (day.getTime() - s.time) / 86400000;
+          const group = q
+            ? "Results"
+            : diff <= 0
+              ? "Today"
+              : diff <= 1
+                ? "Yesterday"
+                : diff <= 7
+                  ? "Previous 7 days"
+                  : "Earlier";
+          if (last !== group) {
+            history.append(el("div", "group", group));
+            last = group;
+          }
+          const b = el("button", "thread" + (id === s.id ? " active" : ""));
+          b.title = s.title + "\n" + s.label + " · " + s.id;
+          const time = new Date(s.time);
+          b.append(
+            el("span", "", s.title),
+            el(
+              "small",
+              "",
+              diff <= 0
+                ? time.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })
+                : time.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  }),
+            ),
+          );
+          b.onclick = () => select(s.id);
+          b.disabled = busy;
+          history.append(b);
+        }
+        if (!last)
+          history.append(
+            el(
+              "div",
+              "note",
+              q ? "No matching conversations" : "No saved conversations here",
+            ),
+          );
+      }
+      $("query").oninput = render;
+      function note(text) {
+        $("messages").append(el("div", "note", text));
+      }
+      const md = window
+        .markdownit?.({ html: false, linkify: false, breaks: true })
+        .disable(["image", "link", "autolink"]);
+      const blocks = new Map(),
+        tools = new Map(),
+        requests = new Map();
+      let follow = true,
+        frame = 0,
+        model = "",
+        lastPrompt = "",
+        sending = false,
+        started = 0;
+      const feed = $("feed");
+      function scroll() {
+        if (follow) feed.scrollTop = feed.scrollHeight;
+      }
+      feed.onscroll = () => {
+        follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 68;
+        $("latest").hidden = follow;
+      };
+      $("latest").onclick = () => {
+        follow = true;
+        scroll();
+      };
+      function format(node, text) {
+        if (!md) {
+          node.textContent = text;
+          return;
+        }
+        node.innerHTML = md.render(text);
+        for (const pre of node.querySelectorAll("pre")) {
+          const copy = el("button", "copy", "Copy");
+          const source = pre.textContent;
+          copy.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(source);
+              copy.textContent = "Copied";
+            } catch {
+              copy.textContent = "Select text to copy";
+            }
+          };
+          pre.before(copy);
+        }
+      }
+      function line(role, text) {
+        $("empty").hidden = true;
+        const a = el("article", role);
+        let content = a;
+        if (role === "assistant") {
+          const h = el("div", "speaker row");
+          h.append(icon("logo"), "Claude");
+          content = el("div", "markdown");
+          a.append(h, content);
+          if (text) format(content, text);
+        } else a.textContent = text;
+        $("messages").append(a);
+        scroll();
+        return content;
+      }
+      function paint() {
+        frame = 0;
+        for (const b of blocks.values())
+          if (b.dirty) {
+            format(b.node, b.text);
+            b.dirty = false;
+          }
+        scroll();
+      }
+      function delta(key, text) {
+        if (!blocks.has(key))
+          blocks.set(key, { text: "", node: line("assistant", "") });
+        const b = blocks.get(key);
+        b.text += text;
+        b.dirty = true;
+        if (!frame) frame = requestAnimationFrame(paint);
+        $("status").textContent = "Responding…";
+      }
+      function describe(input) {
+        if (!input) return "";
+        return (
+          input.command || input.file_path || input.pattern || input.path || ""
+        );
+      }
+      function pretty(input) {
+        if (!input) return "";
+        if (input.command) return input.command;
+        if (input.file_path && typeof input.content === "string")
+          return input.file_path + "\n\n" + input.content;
+        if (input.file_path && typeof input.old_string === "string")
+          return (
+            input.file_path +
+            (input.replace_all ? " · Replace all" : "") +
+            "\n\n" +
+            input.old_string
+              .split("\n")
+              .map((x) => "- " + x)
+              .join("\n") +
+            "\n" +
+            input.new_string
+              .split("\n")
+              .map((x) => "+ " + x)
+              .join("\n")
+          );
+        return JSON.stringify(input, null, 2);
+      }
+      function tool(event) {
+        let entry = tools.get(event.id);
+        if (!entry) {
+          const box = el("details", "tool"),
+            summary = el("summary", "row");
+          const title = el("b"),
+            info = el("span", "cut grow"),
+            badge = el("small"),
+            body = el("pre");
+          summary.append(icon("code"), title, info, badge);
+          box.append(summary, body);
+          $("messages").append(box);
+          entry = { box, title, info, badge, body };
+          tools.set(event.id, entry);
+        }
+        if (event.name) entry.title.textContent = event.name;
+        if (event.input) {
+          entry.info.textContent = describe(event.input);
+          entry.body.textContent = pretty(event.input);
+        }
+        if (event.output) entry.body.textContent += "\n\n" + event.output;
+        entry.badge.textContent = event.state;
+        entry.box.dataset.state = event.state;
+        $("status").textContent = event.state + " · " + entry.title.textContent;
+        scroll();
+      }
+      function ask() {
+        const req = requests.values().next().value;
+        $("review").hidden = !req;
+        if (!req) return;
+        $("status").textContent = "Waiting for permission";
+        $("operation").textContent =
+          "Allow " + req.name + " in " + $("folder").textContent + "?";
+        $("payload").textContent = pretty(req.input);
+        $("payload").scrollTop = 0;
+        $("warning").textContent =
+          req.name === "Bash"
+            ? "Commands can change files and use the network."
+            : req.name === "Edit" || req.name === "Write"
+              ? "Review the proposed file change."
+              : "Review the requested file access.";
+        for (const button of [$("allow"), $("deny")]) {
+          button.disabled = false;
+          button.onclick = () => {
+            $("allow").disabled = $("deny").disabled = true;
+            emit("decision", {
+              token: req.token,
+              allow: button.id === "allow",
+            });
+          };
+        }
+      }
+      function finish() {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          paint();
+        }
+        for (const t of tools.values())
+          if (!["Completed", "Failed"].includes(t.badge.textContent))
+            t.badge.textContent = "Ended";
+        requests.clear();
+        ask();
+      }
+
+      function resize() {
+        const t = $("draft");
+        t.style.height = "auto";
+        t.style.height = Math.min(t.scrollHeight + 4, 185) + "px";
+        $("send").disabled = busy || !t.value.trim();
+      }
+      $("mode").onchange = () => {
+        const mode = $("mode").value;
+        $("rulesInfo").hidden = !["auto", "rules"].includes(mode);
+        $("rulesInfo").textContent =
+          mode === "auto"
+            ? "Auto · Claude reviews actions. Commands and edits may run without asking."
+            : "Claude rules · Allowed commands and edits may run without asking.";
+      };
+      $("draft").oninput = resize;
+      let cursor = 0;
+      $("older").onclick = () => {
+        if (!busy && cursor) emit("recent", { id, before: cursor });
+      };
+      function select(next) {
+        if (busy || sending) return;
+        if (narrow.matches) drawer(false);
+        follow = true;
+        drafts.set(id, $("draft").value);
+        id = next;
+        $("draft").value = drafts.get(id) || "";
+        resize();
+        $("older").hidden = true;
+        cursor = 0;
+        $("messages").replaceChildren();
+        $("empty").hidden = !!id;
+        render();
+        if (id) {
+          note("Recent messages · Claude resumes the saved session");
+          emit("recent", { id });
+        } else $("draft").focus();
+      }
+      $("new").onclick = $("quick").onclick = () => select("");
+      $("attach").onclick = () => emit("attach");
+      $("send").onclick = () => {
+        if (busy || sending || !$("draft").value.trim()) return;
+        sending = !preview;
+        emit("send", {
+          id,
+          selected: active,
+          text: $("draft").value,
+          mode: $("mode").value,
+        });
+      };
+      $("abort").onclick = $("stop").onclick = () => emit("stop");
+      $("draft").onkeydown = (e) => {
+        if (
+          e.key === "Enter" &&
+          !e.shiftKey &&
+          !e.altKey &&
+          !e.isComposing &&
+          e.keyCode !== 229
+        ) {
+          e.preventDefault();
+          if (!e.repeat) $("send").click();
+        }
+      };
+      document.onkeydown = (e) => {
+        if (e.key === "Escape" && submitted) {
+          emit("stop");
+          return;
+        }
+        if (e.key === "Escape" && narrow.matches) drawer(false);
+        if (e.altKey && e.code === "KeyN") {
+          e.preventDefault();
+          select("");
+        }
+      };
+      document.querySelectorAll("[data-fill]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (!$("draft").value) $("draft").value = b.dataset.fill;
+            resize();
+            $("draft").focus();
+          }),
+      );
+      function accounts() {
+        $("profiles").replaceChildren();
+        for (const email of profiles) {
+          const r = el("div", "profile row"),
+            label = el("span", "grow cut", email);
+          label.title = email;
+          r.append(label);
+          if (email === active) r.append(el("small", "activeText", "Active"));
+          else
+            for (const [type, title] of [
+              ["login", "Sign in"],
+              ["forget", "Forget"],
+            ]) {
+              const b = el("button", "", title);
+              b.onclick = () => {
+                $("accounts").close();
+                emit(type, { email });
+              };
+              r.append(b);
+            }
+          $("profiles").append(r);
+        }
+      }
+      $("people").onclick = $("account").onclick = () => {
+        accounts();
+        $("accounts").showModal();
+      };
+      $("close").onclick = () => $("accounts").close();
+      $("add").onclick = () => {
+        $("accounts").close();
+        emit("login");
+      };
+      $("verify").onclick = $("refresh").onclick = () => {
+        $("accounts").close();
+        emit("refresh");
+      };
+      function update(m) {
+        if ("busy" in m) {
+          busy = m.busy;
+          if (!busy) {
+            sending = false;
+            if (submitted) {
+              finish();
+              $("draft").focus();
+            }
+            submitted = false;
+          }
+          document.body.classList.toggle("running", busy);
+          for (const b of document.querySelectorAll(
+            "aside button,header button,#older,#mode,.cards button,#attach",
+          ))
+            b.disabled = busy;
+          $("stop").hidden = !submitted;
+          $("send").hidden = submitted;
+          $("status").textContent = busy
+            ? "Working…"
+            : preview
+              ? "Design preview"
+              : model || "Claude Code";
+          resize();
+        }
+        if (m.file) {
+          const draft = $("draft");
+          draft.setRangeText(
+            "\nProject file: " + JSON.stringify(m.file) + "\n",
+            draft.selectionStart,
+            draft.selectionEnd,
+            "end",
+          );
+          draft.focus();
+          resize();
+        }
+        if (m.folder) $("folder").textContent = m.folder;
+        if (m.email) {
+          active = m.active || "";
+          $("email").textContent = active || m.email;
+          $("initial").textContent = active.slice(0, 2).toUpperCase() || "R";
+          $("identity").textContent = active ? active.split("@")[0] : m.email;
+          $("identity").title = m.email;
+        }
+        if (m.profiles) profiles = m.profiles;
+        if (m.prompt) {
+          $("mode").onchange();
+          submitted = true;
+          follow = true;
+          started = Date.now();
+          lastPrompt = m.prompt;
+          blocks.clear();
+          tools.clear();
+          drafts.delete(id);
+          if ($("draft").value === m.prompt) $("draft").value = "";
+          resize();
+          $("status").textContent = "Starting Claude…";
+          $("stop").hidden = false;
+          $("send").hidden = true;
+          line("user", m.prompt);
+        }
+        if (m.model) model = m.model;
+        if (m.actualMode && $("mode").value === "auto") {
+          $("rulesInfo").textContent =
+            m.actualMode === "auto"
+              ? "Auto active · Claude reviews commands and edits."
+              : "Auto requested · CLI reports " + m.actualMode + ".";
+          if (m.actualMode !== "auto")
+            note("Claude reported permission mode: " + m.actualMode);
+        }
+        if (m.activity) $("status").textContent = m.activity;
+        if (m.delta) delta(m.block, m.delta);
+        if (m.tool) tool(m.tool);
+        if (m.permission) {
+          requests.set(m.permission.token, m.permission);
+          if (requests.size === 1) ask();
+        }
+        if (m.dismiss) {
+          requests.delete(m.dismiss);
+          ask();
+        }
+        if (m.reply) {
+          finish();
+          id = m.id;
+          if (!blocks.size) line("assistant", m.reply);
+          note(
+            "Completed in " +
+              ((m.duration || Date.now() - started) / 1000).toFixed(1) +
+              "s",
+          );
+          scroll();
+        }
+        if (m.sessions) {
+          list = m.sessions;
+          render();
+        }
+        if (m.turns && m.previewId === id) {
+          const top = feed.scrollTop,
+            height = feed.scrollHeight;
+          cursor = m.cursor;
+          $("older").hidden = !cursor;
+          const box = $("messages"),
+            prev = m.earlier ? Array.from(box.childNodes) : [];
+          if (m.earlier) {
+            follow = false;
+            box.replaceChildren();
+          } else box.replaceChildren();
+          if (!m.turns.length && !m.earlier)
+            note(
+              "No text in this section. Claude still resumes the saved session.",
+            );
+          for (const t of m.turns) line(t.role, t.text);
+          if (m.earlier) {
+            box.append(...prev);
+            feed.scrollTop = top + feed.scrollHeight - height;
+          } else {
+            scroll();
+            $("draft").focus();
+          }
+        }
+        if (m.error) {
+          if (submitted) {
+            finish();
+            if (!$("draft").value) $("draft").value = lastPrompt;
+          }
+          line("error", m.error);
+          if (!active) $("email").textContent = "Sign in or refresh";
+        }
+      }
+      window.onmessage = (e) => update(e.data);
+      resize();
+      if (preview)
+        update({
+          busy: false,
+          folder: "Example project",
+          email: "Preview mode",
+          profiles: [],
+          sessions: [
+            "Review authentication flow",
+            "Plan the dashboard redesign",
+            "Fix search pagination",
+            "Update email templates",
+          ].map((title, i) => ({
+            title,
+            id: "example-" + i,
+            time: Date.now() - i * 54000000,
+            label: "Preview",
+          })),
+        });
+      else emit("refresh");
+      $("draft").focus();
+    </script>
+  </body>
+</html>

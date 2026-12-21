@@ -1,0 +1,45 @@
+{
+  "name": "relay-claude",
+  "displayName": "Relay for Claude Code",
+  "version": "0.4.2",
+  "publisher": "local-praise",
+  "description": "Local multi-account chat for Claude Code",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "relay.open",
+        "title": "Relay: Open Claude Chat"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test tests/stream.cjs",
+    "test:chat": "node tests/chat.cjs",
+    "test:cli": "node tests/loopback.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/vscode": "1.100.0",
+    "typescript": "5.9.3",
+    "playwright-core": "1.66.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}
