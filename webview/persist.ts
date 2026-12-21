@@ -16,6 +16,7 @@ export function persist(): void {
     profileId: state.activeProfile,
     mode: $<HTMLSelectElement>("mode").value,
     draft: $<HTMLTextAreaElement>("draft").value,
+    view: document.body.classList.contains("replies-only") ? "replies" : "steps",
   });
 }
 

@@ -1,9 +1,9 @@
 import type { PermissionRequest } from "../src/runner/turn-events";
 import { emit } from "./bridge";
 import { $ } from "./dom";
-import { pretty, type ToolInputView } from "./feed";
 import { state } from "./state";
 import { setStatus } from "./status";
+import { renderRequest, type ToolInputView } from "./steps";
 
 const requests = new Map<string, PermissionRequest>();
 
@@ -19,7 +19,7 @@ function render(): void {
   if (!request) return;
   setStatus("Waiting for your permission");
   $("operation").textContent = `Allow ${request.name} in ${state.folder}?`;
-  $("payload").textContent = pretty(request.input as ToolInputView);
+  $("payload").replaceChildren(...renderRequest(request.input as ToolInputView));
   $("payload").scrollTop = 0;
   $("warning").textContent = warning(request.name);
   const allow = $<HTMLButtonElement>("allow");

@@ -12,8 +12,23 @@ import {
   swapDraft,
 } from "./composer";
 import { $ } from "./dom";
-import { clearFeed, delta, finishTurn, hasReply, initFeed, line, note, pauseFollow, scroll, startTurn, tool } from "./feed";
-import { isMac, seconds } from "./format";
+import {
+  clearFeed,
+  delta,
+  failure,
+  finishTurn,
+  hasReply,
+  initFeed,
+  note,
+  prompt,
+  reply,
+  scroll,
+  showHistory,
+  startTurn,
+  thinking,
+  tool,
+} from "./feed";
+import { isMac } from "./format";
 import { hydrateIcons } from "./icons";
 import { addRequest, clearRequests, dismissRequest } from "./permission";
 import { persist } from "./persist";
@@ -22,9 +37,7 @@ import { drawer, initSidebar, isNarrow, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { setStatus } from "./status";
 
-const BUSY_CONTROLS = "aside button, header button:not(#newTab), #older, #mode, .cards button, #attach, #who";
-
-let replyBy = "";
+const BUSY_CONTROLS = "aside button, header button:not(#newTab, #steps), #older, #mode, .cards button, #attach, #who";
 
 function idleStatus(): string {
   if (preview) return "Design preview";
@@ -51,7 +64,6 @@ function show(id: string): void {
   $("empty").hidden = Boolean(id);
   renderSidebar(select);
   renderAccounts();
-  if (id) note("Recent messages · Claude resumes the saved session");
   persist();
 }
 
@@ -75,26 +87,11 @@ function setBusy(busy: boolean): void {
   resize();
 }
 
-function showHistory(m: Extract<ToWebview, { kind: "history" }>): void {
-  if (m.sessionId !== state.sessionId) return;
-  const feed = $("feed");
-  const box = $("messages");
-  const top = feed.scrollTop;
-  const height = feed.scrollHeight;
-  state.cursor = m.cursor;
-  $("older").hidden = !m.cursor;
-  const previous = m.earlier ? Array.from(box.childNodes) : [];
-  if (m.earlier) pauseFollow();
-  box.replaceChildren();
-  if (!m.turns.length && !m.earlier) note("No text in this part. Claude still resumes the saved session.");
-  for (const turn of m.turns) line(turn.role, turn.text);
-  if (m.earlier) {
-    box.append(...previous);
-    feed.scrollTop = top + feed.scrollHeight - height;
-  } else {
-    scroll(true);
-    focusDraft();
-  }
+function repliesOnly(on: boolean): void {
+  document.body.classList.toggle("replies-only", on);
+  $("steps").setAttribute("aria-pressed", String(on));
+  $("steps").title = on ? "Show every step" : "Show replies only";
+  scroll();
 }
 
 function update(m: ToWebview): void {
@@ -128,7 +125,11 @@ function update(m: ToWebview): void {
       renderAccounts();
       return;
     case "history":
-      showHistory(m);
+      if (m.sessionId !== state.sessionId) return;
+      state.cursor = m.cursor;
+      $("older").hidden = !m.cursor;
+      showHistory(m.items, m.earlier);
+      if (!m.earlier) focusDraft();
       return;
     case "references":
       insertReferences(m.references);
@@ -136,17 +137,16 @@ function update(m: ToWebview): void {
     case "turnStart":
       modeNote();
       hideLimit();
-      startTurn();
+      startTurn(m.profileLabel);
       state.submitted = true;
       state.started = Date.now();
       state.lastPrompt = m.prompt;
-      replyBy = m.profileLabel;
       forgetDraft(state.sessionId, m.prompt);
       setStatus(`Starting Claude as ${m.profileLabel}…`);
       $("stop").hidden = false;
       $("send").hidden = true;
       if (m.switched) note(`Continuing as ${m.profileLabel}`);
-      line("user", m.prompt);
+      prompt(m.prompt);
       return;
     case "model":
       state.model = m.model;
@@ -157,11 +157,11 @@ function update(m: ToWebview): void {
       if ($<HTMLSelectElement>("mode").value === "auto" && m.mode !== "auto")
         modeNote(`Auto requested · Claude reports ${m.mode}.`);
       return;
-    case "activity":
-      setStatus(m.text);
+    case "thinking":
+      thinking();
       return;
     case "delta":
-      delta(m.block, m.text, replyBy);
+      delta(m.block, m.text);
       return;
     case "tool":
       tool(m.tool);
@@ -173,11 +173,10 @@ function update(m: ToWebview): void {
       dismissRequest(m.token);
       return;
     case "turnEnd":
-      finishTurn();
+      if (!hasReply()) reply(m.reply || "Done.");
+      finishTurn(m.durationMs ?? Date.now() - state.started);
       state.sessionId = m.sessionId;
       persist();
-      if (!hasReply()) line("assistant", m.reply || "Done.", replyBy);
-      note(`Completed in ${seconds(m.durationMs ?? Date.now() - state.started)}`);
       renderSidebar(select);
       renderAccounts();
       return;
@@ -192,7 +191,7 @@ function update(m: ToWebview): void {
         finishTurn();
         restoreDraft(state.lastPrompt);
       }
-      line("error", m.message);
+      failure(m.message);
       if (m.limitReached) {
         showLimit(m.message);
         scroll(true);
@@ -204,6 +203,11 @@ function update(m: ToWebview): void {
 hydrateIcons();
 $("newShortcut").textContent = isMac ? "⌥ N" : "Alt+N";
 initFeed();
+repliesOnly(savedChat().view === "replies");
+$("steps").addEventListener("click", () => {
+  repliesOnly(!document.body.classList.contains("replies-only"));
+  persist();
+});
 initAccounts();
 initSidebar(select);
 initComposer(() => select(""));

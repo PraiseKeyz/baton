@@ -17,7 +17,7 @@ import { isCrossAccount } from "../sessions/ownership";
 import type { ConsentStore } from "./consent";
 import { renderHtml } from "./html";
 import { parseMessage } from "./parse-message";
-import type { SessionView, ToHost, ToWebview } from "./protocol";
+import type { FeedItem, SessionView, ToHost, ToWebview } from "./protocol";
 import { projectPath, type Reference } from "./reference";
 import type { ChatSurface } from "./surface";
 
@@ -31,6 +31,7 @@ export interface ChatPeers {
   sessionsChanged(from: ChatPanel): void;
   activated(chat: ChatPanel): void;
   openTab(from: ChatPanel, start: ChatStart): void;
+  openFile(from: ChatPanel, path: string, line?: number): Promise<void>;
 }
 
 export interface ChatDeps {
@@ -197,6 +198,7 @@ export class ChatPanel {
       if (message.focused) this.deps.peers.activated(this);
       return;
     }
+    if (message.type === "openFile") return this.deps.peers.openFile(this, message.path, message.line);
     if (message.type === "openTab")
       return this.deps.peers.openTab(this, { sessionId: message.sessionId, profileId: this.profileId });
     if (this.busy) return;
@@ -238,8 +240,7 @@ export class ChatPanel {
         await accounts.refresh();
         return;
       case "history": {
-        const page = historyPage(this.cwd, message.sessionId, message.before);
-        this.post({ kind: "history", sessionId: message.sessionId, earlier: message.before !== undefined, ...page });
+        this.postHistory(message.sessionId, message.before);
         return;
       }
       case "attach":
@@ -284,9 +285,18 @@ export class ChatPanel {
     this.post({ kind: "init", folder: basename(this.cwd), root: this.cwd, sessionId: this.openId });
     this.postSessions();
     this.postProfiles();
-    if (this.openId)
-      this.post({ kind: "history", sessionId: this.openId, earlier: false, ...historyPage(this.cwd, this.openId) });
+    if (this.openId) this.postHistory(this.openId);
     for (const message of this.waiting.splice(0)) this.post(message);
+  }
+
+  private postHistory(sessionId: string, before?: number): void {
+    const { items, cursor } = historyPage(this.cwd, sessionId, before);
+    const named = items.map((item): FeedItem => {
+      if (item.kind !== "owner") return item;
+      const owner = this.deps.accounts.findByAccount(item.owner.accountUuid, item.owner.organizationUuid);
+      return { kind: "note", text: `Continued as ${owner?.record.label ?? "another account"}` };
+    });
+    this.post({ kind: "history", sessionId, earlier: before !== undefined, items: named, cursor });
   }
 
   private async describeCli(): Promise<void> {

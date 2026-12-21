@@ -47,7 +47,10 @@ export const STRIPPED_ENV = /^(ANTHROPIC_|CLAUDE_|CLAUDECODE)/i;
 export const LIMITS = {
   toolOutput: 20_000,
   historyMessage: 32_000,
-  historyPage: 24,
+  historyPage: 80,
+  historyTool: 6_000,
+  diffLines: 400,
+  diffLine: 600,
   historyBytes: 4 * 1024 * 1024,
   titleScanBytes: 131_072,
   title: 180,

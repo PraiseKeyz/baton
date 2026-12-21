@@ -1,8 +1,10 @@
 import type { ProfileState } from "../profiles/types";
 import type { PermissionMode } from "../runner/args";
 import type { PermissionRequest, ToolUpdate } from "../runner/turn-events";
-import type { HistoryTurn } from "../sessions/history";
+import type { HistoryItem } from "../sessions/history";
 import type { Reference } from "./reference";
+
+export type FeedItem = Exclude<HistoryItem, { kind: "owner" }>;
 
 export interface ProfileView {
   id: string;
@@ -30,6 +32,7 @@ export type ToHost =
   | { type: "focus"; focused: boolean }
   | { type: "session"; sessionId: string }
   | { type: "openTab"; sessionId: string }
+  | { type: "openFile"; path: string; line?: number }
   | { type: "history"; sessionId: string; before?: number }
   | { type: "attach" }
   | { type: "send"; sessionId: string; profileId: string; text: string; mode: PermissionMode }
@@ -49,13 +52,13 @@ export type ToWebview =
   | { kind: "busy"; busy: boolean }
   | { kind: "profiles"; profiles: ProfileView[]; activeId: string }
   | { kind: "sessions"; sessions: SessionView[] }
-  | { kind: "history"; sessionId: string; turns: HistoryTurn[]; cursor: number; earlier: boolean }
+  | { kind: "history"; sessionId: string; items: FeedItem[]; cursor: number; earlier: boolean }
   | { kind: "references"; references: Reference[] }
   | { kind: "turnStart"; prompt: string; profileLabel: string; switched: boolean }
   | { kind: "turnEnd"; sessionId: string; reply: string; durationMs?: number }
   | { kind: "model"; model: string; mode: string }
   | { kind: "mode"; mode: string }
-  | { kind: "activity"; text: string }
+  | { kind: "thinking" }
   | { kind: "delta"; block: string; text: string }
   | { kind: "tool"; tool: ToolUpdate }
   | { kind: "permission"; request: PermissionRequest }

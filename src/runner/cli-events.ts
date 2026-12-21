@@ -42,6 +42,7 @@ export interface CliEvent {
   request?: { subtype?: string; tool_name?: string; input?: ToolInput; tool_use_id?: string };
   event?: StreamEvent;
   message?: { content?: ContentBlock[] | string };
+  tool_use_result?: unknown;
   tool_use_id?: string;
   tool_name?: string;
   elapsed_time_seconds?: number;

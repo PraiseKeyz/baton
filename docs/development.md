@@ -47,6 +47,8 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 
 `tests/chat.cjs` fills in the placeholders in `media/chat.html`, loads the page in Chrome, and stands in for VS Code's messaging. It checks sending, streaming Markdown, tool rows, permission review, the account menu, the cross-account note, the usage-limit notice and the accounts dialog. It does this at 1140 and 380 pixels wide, in the dark and light themes, and fails on any page error.
 
+`tests/responsive.cjs` runs in the same command. It checks 18 widths from 180 to 900 pixels in five states, and fails if anything overlaps, spills out of its row or gets squashed.
+
 ### VS Code test
 
 `tests/vscode.cjs` checks what only a real VS Code can show: the title bar button, group locking, adding files and selections, the shortcuts, several chats, restoring after a restart, and docking in the sidebar. It uses `tests/fixtures/fake-claude.cjs`, so it needs no account. It isn't part of CI, so run it before a release and leave its window alone while it runs.

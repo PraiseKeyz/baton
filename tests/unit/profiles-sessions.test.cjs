@@ -74,11 +74,79 @@ test("sessions list titles, owners and history for a project", () => {
   assert.deepEqual(owned.owner, { accountUuid: "acc-a", organizationUuid: "org-a" });
   assert.equal(sessions.find((s) => s.id === ids[1]).title, "Old chat");
   const page = historyPage(cwd, ids[0], undefined, configDir);
-  assert.deepEqual(page.turns, [
-    { role: "user", text: "First question" },
-    { role: "assistant", text: "**Answer**" },
+  assert.deepEqual(page.items, [
+    { kind: "user", text: "First question", time: undefined },
+    { kind: "text", text: "**Answer**" },
   ]);
   assert.throws(() => historyPage(cwd, "33333333-3333-4333-8333-333333333333", undefined, configDir));
+});
+
+test("history keeps steps with their results, diffs and account changes", () => {
+  const configDir = temp();
+  const cwd = "/work/steps";
+  const sessionId = ids[0];
+  const owner = (account) => ({ type: "session-owner", accountUuid: account, organizationUuid: "org", sessionId });
+  const call = (id, name, input) => ({ type: "assistant", sessionId, message: { content: [{ type: "tool_use", id, name, input }] } });
+  const result = (id, content, extra = {}) => ({
+    type: "user",
+    sessionId,
+    message: { content: [{ type: "tool_result", tool_use_id: id, content, is_error: extra.failed }] },
+    toolUseResult: extra.details,
+  });
+  writeSession(configDir, cwd, sessionId, [
+    owner("acc-a"),
+    {
+      type: "user",
+      sessionId,
+      timestamp: "2026-12-21T10:00:00.000Z",
+      message: { content: "<ide_opened_file>secret.ts</ide_opened_file>Change it" },
+    },
+    { type: "assistant", sessionId, message: { content: [{ type: "thinking", thinking: "" }] } },
+    call("t1", "Bash", { command: "false", description: "Run it" }),
+    result("t1", [{ type: "text", text: "boom" }], { failed: true }),
+    call("t2", "Edit", { file_path: "/work/steps/a.ts", old_string: "a", new_string: "b" }),
+    result("t2", "done", { details: { structuredPatch: [{ oldStart: 4, newStart: 4, lines: [" x", "-a", "+b", "+c"] }] } }),
+    owner("acc-b"),
+    { type: "user", sessionId, message: { content: "[Request interrupted by user]" } },
+    call("t3", "Read", { file_path: "/work/steps/a.ts" }),
+  ]);
+  const { items, cursor } = historyPage(cwd, sessionId, undefined, configDir);
+  assert.equal(cursor, 0);
+  assert.deepEqual(
+    items.map((i) => i.kind),
+    ["user", "thinking", "tool", "tool", "owner", "note", "tool"],
+  );
+  assert.deepEqual(items[0], { kind: "user", text: "Change it", time: Date.parse("2026-12-21T10:00:00.000Z") });
+  assert.equal(items[2].tool.state, "Failed");
+  assert.equal(items[2].tool.output, "boom");
+  assert.deepEqual(items[3].tool.diff, { added: 2, removed: 1, hunks: [{ start: 4, lines: [" x", "-a", "+b", "+c"] }] });
+  assert.deepEqual(items[4].owner, { accountUuid: "acc-b", organizationUuid: "org" });
+  assert.equal(items[6].tool.state, "Ended");
+});
+
+test("history pages join up without losing or repeating steps", () => {
+  const configDir = temp();
+  const cwd = "/work/pages";
+  const sessionId = ids[0];
+  const lines = [];
+  for (let i = 0; i < 200; i++)
+    lines.push(
+      { type: "assistant", sessionId, message: { content: [{ type: "tool_use", id: `t${i}`, name: "Bash", input: { command: `${i}` } }] } },
+      { type: "user", sessionId, message: { content: [{ type: "tool_result", tool_use_id: `t${i}`, content: `${i}` }] } },
+    );
+  writeSession(configDir, cwd, sessionId, lines);
+  const seen = [];
+  let before;
+  do {
+    const page = historyPage(cwd, sessionId, before, configDir);
+    seen.unshift(...page.items);
+    before = page.cursor;
+  } while (before);
+  assert.deepEqual(
+    seen.map((i) => i.tool.id),
+    Array.from({ length: 200 }, (_, i) => `t${i}`),
+  );
+  assert(seen.every((i) => i.tool.state === "Completed" && i.tool.output === i.tool.input.command));
 });
 
 test("cross-account detection compares account and organization", () => {
@@ -106,6 +174,10 @@ test("webview messages are validated before the host acts", () => {
     token: "t",
     allow: false,
   });
+  assert.deepEqual(parseMessage({ type: "openFile", path: "src/a.ts", line: 4 }), { type: "openFile", path: "src/a.ts", line: 4 });
+  assert.equal(parseMessage({ type: "openFile", path: "a.ts", line: -1 }).line, undefined);
+  assert.equal(parseMessage({ type: "openFile", path: "\\\\server\\share\\a.ts" }), undefined);
+  assert.equal(parseMessage({ type: "openFile", path: "" }), undefined);
   assert.equal(parseMessage({ type: "removeProfile" }), undefined);
   assert.equal(parseMessage("refresh"), undefined);
 });

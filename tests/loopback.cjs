@@ -111,6 +111,8 @@ server.listen(0, "127.0.0.1", async () => {
     assert.equal(text(events), "DONE");
     assert(events.some((e) => e.kind === "permission"));
     assert.equal(fs.readFileSync(path.join(cwd, "fixture.txt"), "utf8"), "write-ok");
+    const written = events.find((e) => e.kind === "tool" && e.tool.state === "Completed");
+    assert.deepEqual(written.tool.diff, { added: 1, removed: 0, hunks: [{ start: 1, lines: ["+write-ok"] }] });
     console.log("Turn 1 wrote a file after permission");
 
     events.length = 0;

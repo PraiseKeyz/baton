@@ -37,6 +37,7 @@
           <div id="headline" class="cut">New conversation</div>
         </div>
         <small id="detail"></small
+        ><button id="steps" class="icon" title="Show replies only" aria-pressed="false" data-icon="steps"></button
         ><button id="refresh" class="icon" title="Refresh accounts and conversations" data-icon="refresh"></button
         ><button id="terminal" class="icon" title="Open Claude in a terminal as this account" data-icon="terminal"></button
         ><button id="quick" class="icon" data-icon="plus" title="New conversation"></button
@@ -75,7 +76,7 @@
         </div>
         <div id="review" hidden role="region" aria-label="Tool permission">
           <strong id="operation"></strong>
-          <pre id="payload"></pre>
+          <div id="payload"></div>
           <small id="warning"></small>
           <div class="row end">
             <button id="deny" class="ghost">Deny</button
@@ -86,7 +87,7 @@
         <div class="box">
           <small id="rulesInfo" hidden></small>
           <textarea id="draft" rows="2" aria-label="Message Claude" placeholder="Ask Claude about this project…"></textarea>
-          <div class="row">
+          <div class="row tools">
             <button id="attach" class="icon" title="Reference a project file" data-icon="paperclip"></button>
             <select
               id="mode"

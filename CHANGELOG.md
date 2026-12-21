@@ -13,12 +13,17 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 - Baton can be docked in the sidebar with **Open in Sidebar**. Set `baton.location` to `sidebar` to always open it there.
 - Several chats at once, each in its own tab with its own account. Tabs are named after their conversation.
 - Chats come back after VS Code restarts, with their conversation, account, permission mode and unsent message.
+- Code changes are shown as diffs with line numbers, both in the conversation and when Claude asks for permission to edit.
+- Each reply ends with a summary: steps, files changed and lines added and removed. Click a file to open it.
+- A button in the header hides the steps and shows only the final replies.
+- Saved conversations show when they moved to another account, where Claude Code recorded it.
 
 ### Changed
 
 - Baton opens beside your code instead of on top of it.
 - A conversation can only run in one chat at a time. Sending from a second chat moves the conversation there.
 - The panel layout fits narrow sidebars.
+- Each reply is one timeline of text, thinking and tool steps, instead of a separate "Claude" message for every remark. Saved conversations now include their steps.
 
 ## [1.0.0] - 2026-12-21
 

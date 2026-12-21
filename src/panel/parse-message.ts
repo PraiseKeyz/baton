@@ -19,6 +19,11 @@ export function parseMessage(raw: unknown): ToHost | undefined {
       const sessionId = str(f, "sessionId");
       return sessionId === undefined ? undefined : { type: f.type, sessionId };
     }
+    case "openFile": {
+      const path = str(f, "path");
+      const line = typeof f.line === "number" && Number.isSafeInteger(f.line) && f.line > 0 ? f.line : undefined;
+      return path && !/^[\\/]{2}/.test(path) ? { type: "openFile", path, line } : undefined;
+    }
     case "refresh":
     case "attach":
     case "stop":

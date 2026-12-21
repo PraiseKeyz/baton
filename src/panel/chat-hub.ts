@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, resolve } from "node:path";
 import * as v from "vscode";
 import {
   LIMITS,
@@ -99,6 +99,20 @@ export class ChatHub implements ChatPeers, v.WebviewPanelSerializer, v.WebviewVi
     const open = start.sessionId && [...this.chats].find((c) => c !== from && c.sessionId === start.sessionId);
     if (open) open.reveal();
     else this.createTab(from.cwd, start);
+  }
+
+  async openFile(from: ChatPanel, path: string, line?: number): Promise<void> {
+    const uri = v.Uri.file(resolve(from.cwd, path));
+    const group = v.window.tabGroups.all.find((g) => !g.tabs.length || !g.tabs.every(isChatTab));
+    const at = new v.Position((line ?? 1) - 1, 0);
+    try {
+      await v.window.showTextDocument(uri, {
+        viewColumn: group?.viewColumn ?? v.ViewColumn.Beside,
+        selection: line ? new v.Range(at, at) : undefined,
+      });
+    } catch {
+      void v.window.showWarningMessage(`Could not open ${basename(path)}. It may have been moved or deleted.`);
+    }
   }
 
   async open(): Promise<ChatPanel | undefined> {

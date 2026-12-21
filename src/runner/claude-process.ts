@@ -5,6 +5,7 @@ import { LIMITS } from "../config";
 import { parseJson } from "../util/json";
 import { canModify, MODIFY_TOOLS, type PermissionMode, READ_TOOLS } from "./args";
 import type { CliEvent, ContentBlock, ResultEvent, ToolInput } from "./cli-events";
+import { clip, resultDiff, resultText } from "./tool-result";
 import type { TurnEvent } from "./turn-events";
 
 export interface ChildLike {
@@ -186,16 +187,15 @@ export class ClaudeProcess {
     });
   }
 
-  private toolResult(block: ContentBlock): void {
+  private toolResult(block: ContentBlock, details: unknown): void {
     if (!block.tool_use_id) return;
-    const body = typeof block.content === "string" ? block.content : JSON.stringify(block.content ?? "");
     this.sink({
       kind: "tool",
       tool: {
         id: block.tool_use_id,
         state: block.is_error ? "Failed" : "Completed",
-        output:
-          body.length > LIMITS.toolOutput ? `${body.slice(0, LIMITS.toolOutput)}\n… output truncated` : body,
+        output: clip(resultText(block.content), LIMITS.toolOutput),
+        diff: resultDiff(details),
       },
     });
   }
@@ -230,7 +230,7 @@ export class ClaudeProcess {
         if (stream.type === "content_block_start" && stream.content_block) {
           const c = stream.content_block;
           if (c.type === "tool_use" && c.id) this.sink({ kind: "tool", tool: { id: c.id, name: c.name, state: "Preparing" } });
-          if (c.type === "thinking") this.sink({ kind: "activity", text: "Thinking…" });
+          if (c.type === "thinking") this.sink({ kind: "thinking" });
           if (c.type === "text" && c.text) {
             this.seen.add(block);
             this.sink({ kind: "delta", block, text: c.text });
@@ -265,7 +265,7 @@ export class ClaudeProcess {
         return;
       case "user":
         if (Array.isArray(event.message?.content))
-          for (const c of event.message.content) if (c.type === "tool_result") this.toolResult(c);
+          for (const c of event.message.content) if (c.type === "tool_result") this.toolResult(c, event.tool_use_result);
         return;
       case "result": {
         const turn = this.turn;

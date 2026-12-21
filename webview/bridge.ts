@@ -10,6 +10,7 @@ export interface SavedChat {
   profileId: string;
   mode: string;
   draft: string;
+  view: string;
 }
 
 export function savedChat(): Partial<SavedChat> {

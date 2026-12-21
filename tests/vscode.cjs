@@ -166,6 +166,17 @@ const step = (name) => console.log("ok", name);
     step("the tab is named after its conversation");
 
     await visible(page);
+    await chat.fill("#draft", "Edit alpha.ts");
+    await chat.press("#draft", "Enter");
+    await chat.waitForSelector("text=Reply to Edit alpha.ts");
+    assert.equal(await chat.locator(".tool .diff .add").innerText().then((t) => t.includes("b")), true);
+    await visible(page);
+    await chat.click(".tool .file");
+    await page.locator(".editor-group-container .tab.active", { hasText: "alpha.ts" }).waitFor();
+    await page.locator(".statusbar-item", { hasText: "Ln 2, Col 1" }).waitFor();
+    assert.equal(await groups(page), 2);
+    step("a changed file opens at its line in the code group");
+    await shot(page, "diff");
     await chat.fill("#draft", "Slow second question");
     await chat.press("#draft", "Enter");
     await chat.waitForSelector("body.running");
