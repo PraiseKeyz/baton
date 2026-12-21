@@ -2,6 +2,7 @@ import type { ProfileState } from "../profiles/types";
 import type { PermissionMode } from "../runner/args";
 import type { PermissionRequest, ToolUpdate } from "../runner/turn-events";
 import type { HistoryTurn } from "../sessions/history";
+import type { Reference } from "./reference";
 
 export interface ProfileView {
   id: string;
@@ -24,8 +25,11 @@ export interface SessionView {
 }
 
 export type ToHost =
-  | { type: "ready" }
+  | { type: "ready"; sessionId?: string; profileId?: string }
   | { type: "refresh" }
+  | { type: "focus"; focused: boolean }
+  | { type: "session"; sessionId: string }
+  | { type: "openTab"; sessionId: string }
   | { type: "history"; sessionId: string; before?: number }
   | { type: "attach" }
   | { type: "send"; sessionId: string; profileId: string; text: string; mode: PermissionMode }
@@ -39,12 +43,14 @@ export type ToHost =
   | { type: "openTerminal"; profileId: string };
 
 export type ToWebview =
-  | { kind: "init"; folder: string; cliVersion?: string }
+  | { kind: "init"; folder: string; root: string; sessionId: string }
+  | { kind: "cli"; version: string }
+  | { kind: "focus" }
   | { kind: "busy"; busy: boolean }
   | { kind: "profiles"; profiles: ProfileView[]; activeId: string }
   | { kind: "sessions"; sessions: SessionView[] }
   | { kind: "history"; sessionId: string; turns: HistoryTurn[]; cursor: number; earlier: boolean }
-  | { kind: "file"; path: string }
+  | { kind: "references"; references: Reference[] }
   | { kind: "turnStart"; prompt: string; profileLabel: string; switched: boolean }
   | { kind: "turnEnd"; sessionId: string; reply: string; durationMs?: number }
   | { kind: "model"; model: string; mode: string }

@@ -10,7 +10,7 @@ The two parts talk only through typed messages. Baton has no runtime dependencie
 ```
  ┌──────────────────────────┐        typed messages        ┌──────────────────────────┐
  │ Webview (media/chat.*)   │  ◀──────────────────────────▶ │ ChatPanel (extension)    │
- │ sidebar, feed, composer, │     src/panel/protocol.ts     │ one per workspace folder │
+ │ sidebar, feed, composer, │     src/panel/protocol.ts     │ one per open chat        │
  │ account menu, dialogs    │                               └────────────┬─────────────┘
  └──────────────────────────┘                                            │
                          ┌───────────────────────┬───────────────────────┼─────────────────────┐
@@ -26,7 +26,7 @@ The two parts talk only through typed messages. Baton has no runtime dependencie
 
 | Path | Responsibility |
 | --- | --- |
-| `src/extension.ts` | Activation: the status bar item, commands and one `ChatPanel` per folder. |
+| `src/extension.ts` | Activation: the status bar item, commands and the `ChatHub`. |
 | `src/config.ts` | Constants: paths, limits, state keys, command IDs and settings names. |
 | `src/platform.ts` | What differs between macOS, Windows and Linux: CLI file names, search folders, environment key case. |
 | `src/cli/discover.ts` | Finds the newest Claude CLI that supports `--allow-account-switch`, and caches the result. |
@@ -45,7 +45,10 @@ The two parts talk only through typed messages. Baton has no runtime dependencie
 | `src/panel/protocol.ts` | The message types between the webview and the extension. |
 | `src/panel/parse-message.ts` | Checks every message from the webview before the extension acts on it. |
 | `src/panel/consent.ts` | The consent prompt and the remembered answers. |
-| `src/panel/chat-panel.ts` | Coordinates one panel: the account in use, the running process, history, file references and errors. |
+| `src/panel/chat-hub.ts` | Tracks every open chat. It opens tabs and the sidebar view, locks the editor group, restores chats after a restart, sends references to the right chat, and keeps a conversation from running in two chats. |
+| `src/panel/surface.ts` | Gives an editor tab and a sidebar view the same interface. |
+| `src/panel/reference.ts` | Turns files and selections into project paths and line numbers. |
+| `src/panel/chat-panel.ts` | Coordinates one chat: the account in use, the running process, history, file references and errors. |
 | `webview/*.ts` | The panel UI: sidebar, feed, composer, permission review, accounts and the usage-limit notice. |
 | `media/chat.html`, `chat.css` | Markup and styles. `{{placeholders}}` are filled in by `src/panel/html.ts`. |
 

@@ -55,6 +55,10 @@ export const LIMITS = {
   stopGraceMs: 1_500,
   cliTimeoutMs: 20_000,
   projectFolderName: 200,
+  tabTitle: 40,
+  snippet: 20_000,
+  lockWaitMs: 2_000,
+  viewWaitMs: 3_000,
 };
 
 export const STATE_KEYS = {
@@ -65,8 +69,23 @@ export const STATE_KEYS = {
 
 export const SETTINGS_SECTION = "baton";
 export const SETTING_CLI_PATH = "cliPath";
+export const SETTING_LOCATION = "location";
+export const SETTING_LOCK_GROUP = "lockEditorGroup";
+export const LOCATION_SIDEBAR = "sidebar";
+
+export const VIEWS = {
+  primary: "baton.sidebar",
+  secondary: "baton.sidebarSecondary",
+};
+export const CONTEXT_NO_SECONDARY = "baton.noSecondarySidebar";
+export const SECONDARY_SIDEBAR_VERSION = "1.106.0";
 
 export const COMMANDS = {
+  newChat: "baton.newChat",
+  dock: "baton.openInSidebar",
+  toggleFocus: "baton.toggleFocus",
+  addSelection: "baton.addSelection",
+  addFile: "baton.addFile",
   open: "baton.open",
   terminal: "baton.openTerminal",
   addAccount: "baton.addAccount",

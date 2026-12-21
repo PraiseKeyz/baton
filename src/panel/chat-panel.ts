@@ -1,14 +1,14 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
-import { basename, sep } from "node:path";
+import { basename } from "node:path";
 import * as v from "vscode";
-import { DEFAULT_PROFILE_ID, USAGE_LIMIT_PATTERN } from "../config";
+import { DEFAULT_PROFILE_ID, LIMITS, PRODUCT, USAGE_LIMIT_PATTERN } from "../config";
 import type { ClaudeCli } from "../cli/discover";
 import { profileEnv } from "../cli/env";
 import { sameIdentity } from "../profiles/identity";
 import type { AccountService } from "../profiles/service";
-import type { ProfileIdentity } from "../profiles/types";
+import type { ProfileIdentity, ProfileRecord } from "../profiles/types";
 import { buildArgs, type PermissionMode } from "../runner/args";
 import { ClaudeProcess } from "../runner/claude-process";
 import { historyPage } from "../sessions/history";
@@ -18,17 +18,33 @@ import type { ConsentStore } from "./consent";
 import { renderHtml } from "./html";
 import { parseMessage } from "./parse-message";
 import type { SessionView, ToHost, ToWebview } from "./protocol";
+import { projectPath, type Reference } from "./reference";
+import type { ChatSurface } from "./surface";
 
-export interface PanelDeps {
+export interface ChatStart {
+  sessionId?: string;
+  profileId?: string;
+}
+
+export interface ChatPeers {
+  claim(chat: ChatPanel, sessionId: string): void;
+  sessionsChanged(from: ChatPanel): void;
+  activated(chat: ChatPanel): void;
+  openTab(from: ChatPanel, start: ChatStart): void;
+}
+
+export interface ChatDeps {
   accounts: AccountService;
   consent: ConsentStore;
   extensionUri: v.Uri;
   cli: () => Promise<ClaudeCli>;
+  peers: ChatPeers;
 }
 
 interface LiveProcess {
   process: ClaudeProcess;
   key: string;
+  profileId: string;
   sessionId: string;
 }
 
@@ -43,39 +59,85 @@ export class ChatPanel {
   private profileId: string;
   private busy = false;
   private disposed = false;
+  private ready = false;
+  private hasFocus = false;
+  private openId: string;
+  private running: string | undefined;
+  private readonly label: string | undefined;
+  private readonly waiting: ToWebview[] = [];
   private readonly subscriptions: v.Disposable[] = [];
 
   constructor(
-    readonly panel: v.WebviewPanel,
-    private readonly cwd: string,
-    private readonly deps: PanelDeps,
+    readonly surface: ChatSurface,
+    readonly cwd: string,
+    private readonly deps: ChatDeps,
+    start: ChatStart & { label?: string },
   ) {
-    this.profileId = deps.accounts.lastUsed() ?? DEFAULT_PROFILE_ID;
-    panel.webview.html = renderHtml(panel.webview, deps.extensionUri);
+    this.profileId = start.profileId ?? deps.accounts.lastUsed() ?? DEFAULT_PROFILE_ID;
+    this.openId = start.sessionId ?? "";
+    this.label = start.label;
     this.subscriptions.push(
-      panel.webview.onDidReceiveMessage((raw: unknown) => {
+      surface.webview.onDidReceiveMessage((raw: unknown) => {
         const message = parseMessage(raw);
         if (message) void this.handle(message);
       }),
       deps.accounts.onDidChange(() => {
+        if (this.live && !deps.accounts.record(this.live.profileId)) this.stopLive();
+        if (!deps.accounts.record(this.profileId)) this.profileId = DEFAULT_PROFILE_ID;
         this.pickUsableProfile();
         this.postProfiles();
         this.postSessions();
       }),
+      surface.onDidDispose(() => this.dispose()),
     );
-    panel.onDidDispose(() => this.dispose());
+    surface.webview.html = renderHtml(surface.webview, deps.extensionUri);
+    surface.setTitle(this.title(undefined));
+  }
+
+  get sessionId(): string {
+    return this.openId;
+  }
+
+  get focused(): boolean {
+    return this.hasFocus && this.surface.active;
+  }
+
+  isRunning(sessionId: string): boolean {
+    return this.running === sessionId;
+  }
+
+  release(sessionId: string): void {
+    if (this.live?.sessionId === sessionId) this.stopLive();
+    if (this.openId === sessionId)
+      this.post({ kind: "notice", text: `Continued in another ${PRODUCT} chat. Open it again here to see the new messages.` });
   }
 
   reveal(): void {
-    this.panel.reveal();
+    this.surface.reveal();
+  }
+
+  focus(): void {
+    this.reveal();
+    this.postWhenReady({ kind: "focus" });
+  }
+
+  addReferences(references: Reference[]): void {
+    this.postWhenReady({ kind: "references", references });
   }
 
   showAccounts(): void {
-    this.post({ kind: "showAccounts" });
+    this.postWhenReady({ kind: "showAccounts" });
   }
 
-  onDidDispose(listener: () => void): void {
-    this.panel.onDidDispose(listener);
+  private title(session: { title: string } | undefined): string {
+    const title = session?.title ?? PRODUCT;
+    const short = title.length > LIMITS.tabTitle ? `${title.slice(0, LIMITS.tabTitle - 1).trimEnd()}…` : title;
+    return this.label ? `${short} · ${this.label}` : short;
+  }
+
+  private postWhenReady(message: ToWebview): void {
+    if (this.ready) this.post(message);
+    else this.waiting.push(message);
   }
 
   private dispose(): void {
@@ -86,15 +148,18 @@ export class ChatPanel {
   }
 
   private post(message: ToWebview): void {
-    if (!this.disposed) void this.panel.webview.postMessage(message);
+    if (!this.disposed) void this.surface.webview.postMessage(message);
   }
 
   private postProfiles(): void {
     this.post({ kind: "profiles", profiles: this.deps.accounts.views(), activeId: this.profileId });
   }
 
-  private postSessions(): void {
-    const sessions: SessionView[] = listSessions(this.cwd).map((s) => {
+  postSessions(): void {
+    if (this.disposed) return;
+    const summaries = listSessions(this.cwd);
+    this.surface.setTitle(this.title(summaries.find((s) => s.id === this.openId)));
+    const sessions: SessionView[] = summaries.map((s) => {
       const owner = s.owner && this.deps.accounts.findByAccount(s.owner.accountUuid, s.owner.organizationUuid);
       return {
         id: s.id,
@@ -127,7 +192,19 @@ export class ChatPanel {
   private async handle(message: ToHost): Promise<void> {
     if (message.type === "stop") return this.live?.process.stop();
     if (message.type === "decision") return this.live?.process.decide(message.token, message.allow);
+    if (message.type === "focus") {
+      this.hasFocus = message.focused;
+      if (message.focused) this.deps.peers.activated(this);
+      return;
+    }
+    if (message.type === "openTab")
+      return this.deps.peers.openTab(this, { sessionId: message.sessionId, profileId: this.profileId });
     if (this.busy) return;
+    if (message.type === "session") {
+      this.openId = message.sessionId;
+      this.surface.setTitle(this.title(message.sessionId ? findSession(this.cwd, message.sessionId) : undefined));
+      return;
+    }
     this.setBusy(true);
     try {
       await this.dispatch(message);
@@ -150,18 +227,16 @@ export class ChatPanel {
     const accounts = this.deps.accounts;
     switch (message.type) {
       case "ready":
-      case "refresh": {
-        let cliVersion: string | undefined;
-        try {
-          cliVersion = (await this.deps.cli()).version;
-        } finally {
-          this.post({ kind: "init", folder: basename(this.cwd), cliVersion });
-          this.postSessions();
-          this.postProfiles();
-        }
+        this.start(message.sessionId, message.profileId);
+        await this.describeCli();
         await accounts.refresh();
         return;
-      }
+      case "refresh":
+        this.postSessions();
+        this.postProfiles();
+        await this.describeCli();
+        await accounts.refresh();
+        return;
       case "history": {
         const page = historyPage(this.cwd, message.sessionId, message.before);
         this.post({ kind: "history", sessionId: message.sessionId, earlier: message.before !== undefined, ...page });
@@ -190,8 +265,6 @@ export class ChatPanel {
         return;
       case "removeProfile":
         if (await accounts.remove(message.profileId)) {
-          if (this.live?.key.startsWith(`${message.profileId}|`)) this.stopLive();
-          if (this.profileId === message.profileId) this.profileId = DEFAULT_PROFILE_ID;
           this.pickUsableProfile();
           this.postProfiles();
         }
@@ -201,6 +274,24 @@ export class ChatPanel {
       case "send":
         return this.send(message.sessionId, message.profileId, message.text, message.mode);
     }
+  }
+
+  private start(savedSession: string | undefined, savedProfile: string | undefined): void {
+    if (savedSession !== undefined) this.openId = savedSession;
+    if (savedProfile && this.deps.accounts.record(savedProfile)) this.profileId = savedProfile;
+    if (this.openId && !findSession(this.cwd, this.openId)) this.openId = "";
+    this.ready = true;
+    this.post({ kind: "init", folder: basename(this.cwd), root: this.cwd, sessionId: this.openId });
+    this.postSessions();
+    this.postProfiles();
+    if (this.openId)
+      this.post({ kind: "history", sessionId: this.openId, earlier: false, ...historyPage(this.cwd, this.openId) });
+    for (const message of this.waiting.splice(0)) this.post(message);
+  }
+
+  private async describeCli(): Promise<void> {
+    const cliVersion = (await this.deps.cli()).version;
+    this.post({ kind: "cli", version: cliVersion });
   }
 
   private async attach(): Promise<void> {
@@ -213,8 +304,7 @@ export class ChatPanel {
     if (!picked?.length) return;
     const root = fs.realpathSync(this.cwd);
     const file = fs.realpathSync(picked[0].fsPath);
-    if (!file.startsWith(root + sep)) throw new Error("Choose a file inside this project.");
-    this.post({ kind: "file", path: file.slice(root.length + 1) });
+    this.post({ kind: "references", references: [{ path: projectPath(root, file) }] });
   }
 
   private stopLive(): void {
@@ -232,16 +322,35 @@ export class ChatPanel {
       throw new Error(`Sign in to ${record.label} before sending.`);
 
     const sessionId = requestedId || randomUUID();
+    this.deps.peers.claim(this, sessionId);
+    this.running = sessionId;
+    try {
+      await this.runTurn(record, known.identity, sessionId, Boolean(requestedId), text, mode);
+    } finally {
+      this.running = undefined;
+    }
+  }
+
+  private async runTurn(
+    record: ProfileRecord,
+    knownIdentity: ProfileIdentity,
+    sessionId: string,
+    saved: boolean,
+    text: string,
+    mode: PermissionMode,
+  ): Promise<void> {
+    const accounts = this.deps.accounts;
+    const profileId = record.id;
     const key = [profileId, sessionId, mode].join("|");
     const reuse = this.live && this.live.key === key && this.live.process.alive;
     let crossAccount = false;
 
     if (!reuse) {
       this.stopLive();
-      const session = requestedId ? findSession(this.cwd, requestedId) : undefined;
-      if (requestedId && !session) throw new Error("This conversation is not available in this project.");
+      const session = saved ? findSession(this.cwd, sessionId) : undefined;
+      if (saved && !session) throw new Error("This conversation is not available in this project.");
       const fresh = await accounts.verify(profileId);
-      if (fresh.state !== "signedIn" || !fresh.identity || !sameIdentity(fresh.identity, known.identity))
+      if (fresh.state !== "signedIn" || !fresh.identity || !sameIdentity(fresh.identity, knownIdentity))
         throw new Error(`The sign-in for ${record.label} changed. Check the account and send again.`);
       const identity: ProfileIdentity = fresh.identity;
       crossAccount = Boolean(session) && isCrossAccount(session?.owner, identity);
@@ -260,7 +369,7 @@ export class ChatPanel {
         { cwd: this.cwd, env: profileEnv(record.configDir) },
       );
       const process = new ClaudeProcess(child, mode, (event) => this.post(event));
-      const live: LiveProcess = { process, key, sessionId };
+      const live: LiveProcess = { process, key, profileId, sessionId };
       process.onExit(() => {
         if (this.live === live) this.live = undefined;
       });
@@ -280,6 +389,8 @@ export class ChatPanel {
     if (crossAccount && identity) await this.deps.consent.remember(identity, this.cwd, sessionId);
     await accounts.rememberLastUsed(profileId);
     this.post({ kind: "turnEnd", sessionId, reply: result.result ?? "", durationMs: result.duration_ms });
+    this.openId = sessionId;
     this.postSessions();
+    this.deps.peers.sessionsChanged(this);
   }
 }

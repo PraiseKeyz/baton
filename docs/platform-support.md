@@ -44,12 +44,16 @@ Baton first looks for the full name. If that doesn't exist, it looks for folders
 
 ## Keyboard shortcuts
 
-The new-conversation shortcut is **Option+N** on macOS and **Alt+N** on Windows and Linux. The panel shows the correct label for your system.
+The new-conversation shortcut is **Option+N** on macOS and **Alt+N** on Windows and Linux. The panel shows the correct label for your system. **Alt+Shift+J** and **Alt+Shift+K** use Option in place of Alt on macOS.
+
+## Sidebar
+
+On VS Code 1.106 and later, **Open in Sidebar** uses the secondary sidebar, on the right by default. Older versions use the primary sidebar.
 
 ## Tested setups
 
 | System | What is tested |
 | --- | --- |
-| macOS (Apple silicon) | Unit tests, browser UI tests, and the real-CLI test against Claude Code 2.1.353. |
+| macOS (Apple silicon) | Unit tests, browser UI tests, the VS Code test, and the real-CLI test against Claude Code 2.1.353. |
 | Linux (Ubuntu, in CI) | Unit tests, browser UI tests and the real-CLI test. |
 | Windows (in CI) | Unit tests and packaging. |

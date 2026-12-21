@@ -27,6 +27,7 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 | `npm run lint` | Runs Biome's linter. |
 | `npm test` | Builds, then runs the unit tests in `tests/unit/`. |
 | `npm run test:chat` | Drives the panel in Chrome at desktop and phone widths, in both themes. Set `BATON_SCREENSHOTS` to a folder to save screenshots. |
+| `npm run test:vscode` | Runs Baton in a real VS Code window with a temporary home folder and a fake CLI. Set `BATON_TEST_VSCODE` to the VS Code executable if it isn't in the usual macOS place. |
 | `npm run test:cli` | Runs a real Claude CLI against a fake API on your machine. Set `BATON_TEST_CLI` to the CLI's full path. |
 | `npm run icon` | Renders `media/icon.png` from `media/icon-large.svg`. |
 | `npm run check` | Runs lint, typecheck and the unit tests. |
@@ -45,6 +46,10 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 ### Browser UI test
 
 `tests/chat.cjs` fills in the placeholders in `media/chat.html`, loads the page in Chrome, and stands in for VS Code's messaging. It checks sending, streaming Markdown, tool rows, permission review, the account menu, the cross-account note, the usage-limit notice and the accounts dialog. It does this at 1140 and 380 pixels wide, in the dark and light themes, and fails on any page error.
+
+### VS Code test
+
+`tests/vscode.cjs` checks what only a real VS Code can show: the title bar button, group locking, adding files and selections, the shortcuts, several chats, restoring after a restart, and docking in the sidebar. It uses `tests/fixtures/fake-claude.cjs`, so it needs no account. It isn't part of CI, so run it before a release and leave its window alone while it runs.
 
 ### Real-CLI test
 

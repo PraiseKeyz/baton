@@ -1,6 +1,9 @@
+import type { Reference } from "../src/panel/reference";
 import { isPermissionModeValue, MODE_NOTES } from "./modes";
-import { emit } from "./bridge";
+import { emit, savedChat } from "./bridge";
 import { $ } from "./dom";
+import { persist, persistSoon } from "./persist";
+import { describeReference } from "./references";
 import { state } from "./state";
 
 const draft = () => $<HTMLTextAreaElement>("draft");
@@ -11,6 +14,7 @@ export function resize(): void {
   t.style.height = "auto";
   t.style.height = `${Math.min(t.scrollHeight + 4, 185)}px`;
   $<HTMLButtonElement>("send").disabled = state.busy || !t.value.trim();
+  persistSoon();
 }
 
 export function modeNote(text?: string): void {
@@ -38,11 +42,22 @@ export function restoreDraft(text: string): void {
   resize();
 }
 
-export function insertFile(path: string): void {
+export function insertReferences(references: Reference[]): void {
   const t = draft();
-  t.setRangeText(`\nProject file: ${JSON.stringify(path)}\n`, t.selectionStart, t.selectionEnd, "end");
-  t.focus();
+  const at = t.selectionEnd;
+  const lead = at > 0 && t.value[at - 1] !== "\n" ? "\n" : "";
+  t.setRangeText(`${lead}${references.map(describeReference).join("\n")}\n`, at, at, "end");
+  focusDraft();
   resize();
+}
+
+function restoreChat(): void {
+  const saved = savedChat();
+  if (saved.mode && isPermissionModeValue(saved.mode)) $<HTMLSelectElement>("mode").value = saved.mode;
+  if (saved.draft) {
+    draft().value = saved.draft;
+    draft().setSelectionRange(saved.draft.length, saved.draft.length);
+  }
 }
 
 export function fill(text: string): void {
@@ -52,7 +67,7 @@ export function fill(text: string): void {
 }
 
 export function focusDraft(): void {
-  draft().focus();
+  if (document.hasFocus()) draft().focus();
 }
 
 function send(): void {
@@ -64,8 +79,12 @@ function send(): void {
 }
 
 export function initComposer(onNew: () => void): void {
+  restoreChat();
   draft().addEventListener("input", resize);
-  $("mode").addEventListener("change", () => modeNote());
+  $("mode").addEventListener("change", () => {
+    modeNote();
+    persist();
+  });
   $("send").addEventListener("click", send);
   $("attach").addEventListener("click", () => emit({ type: "attach" }));
   for (const id of ["abort", "stop"]) $(id).addEventListener("click", () => emit({ type: "stop" }));
@@ -79,7 +98,8 @@ export function initComposer(onNew: () => void): void {
       emit({ type: "stop" });
       return;
     }
-    if (e.altKey && e.code === "KeyN") {
+    if (e.altKey && e.shiftKey && e.code === "KeyJ") e.preventDefault();
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === "KeyN") {
       e.preventDefault();
       onNew();
     }

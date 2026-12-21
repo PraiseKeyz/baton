@@ -29,7 +29,7 @@ Baton solves both:
 
 1. Install Baton from the Marketplace, or from a `.vsix` file with **Extensions: Install from VSIX…**.
 2. Open a project folder and trust it when VS Code asks.
-3. Click **Baton** in the status bar, or run **Baton: Open Chat** from the Command Palette.
+3. Click the Baton icon at the top right of the editor or **Baton** in the status bar, or run **Baton: Open Chat** from the Command Palette.
 4. Click the account button next to the permission menu, then **Add account**. Give the account a name, such as Work or Personal.
 5. A terminal opens and starts the Claude sign-in. Finish signing in in your browser. Baton refreshes when that terminal closes.
 6. Type a message and press **Enter**.
@@ -40,7 +40,19 @@ The **Default** account is the sign-in Claude Code already uses on your computer
 
 ### Choose an account
 
-The account button in the message box chooses the account for the next message. Each chat panel remembers its own choice, so two panels can use two accounts at the same time.
+The account button in the message box chooses the account for the next message. Each chat remembers its own choice, so two chats can use two accounts at the same time.
+
+### Work beside your code
+
+Baton opens in a tab beside your file and locks that editor group, so files you open go to the other side. To keep Baton in the sidebar instead, run **Baton: Open in Sidebar**, or set `baton.location` to `sidebar`.
+
+To send code to the chat, select it and choose **Add to Baton** from the right-click menu. In the Explorer, right-click a file or folder and choose **Add File to Baton**.
+
+### Open several chats
+
+Click **New chat in a new tab** at the top of the chat, or hold Ctrl (Cmd on macOS) and click a conversation in the list. Each chat has its own conversation and account. A conversation can only run in one chat at a time.
+
+When VS Code restarts, open chats come back with their conversation, account, permission mode and unsent message.
 
 ### Continue a conversation with another account
 
@@ -91,12 +103,20 @@ Removing an account signs it out and deletes its profile folder. Conversations s
 | Shift+Enter | New line |
 | Escape | Stop the reply |
 | Alt+N (Option+N on macOS) | New conversation |
+| Alt+Shift+J (Option+Shift+J on macOS) | Switch between code and chat |
+| Alt+Shift+K (Option+Shift+K on macOS) | Add the selected lines to the chat |
+
+You can change the last two in VS Code's Keyboard Shortcuts.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| Baton: Open Chat | Opens the chat panel for the current folder. |
+| Baton: Open Chat | Opens Baton, or shows the chat you used last. |
+| Baton: New Chat in a Tab | Opens another chat in its own tab. |
+| Baton: Open in Sidebar | Opens Baton docked in the sidebar. |
+| Baton: Switch Between Code and Chat | Moves the cursor between your file and the chat. |
+| Baton: Add to Baton | Adds the open file, or the selected lines, to your message. |
 | Baton: Manage Accounts | Opens the chat panel at the accounts dialog. |
 | Baton: Add Account | Adds an account and starts its sign-in. |
 | Baton: Open Claude Terminal as Account… | Opens the Claude CLI in a terminal as the account you pick. |
@@ -105,6 +125,8 @@ Removing an account signs it out and deletes its profile folder. Conversations s
 
 | Setting | Default | Description |
 | --- | --- | --- |
+| `baton.location` | `tab` | Where Baton opens: `tab` (beside your code) or `sidebar`. |
+| `baton.lockEditorGroup` | on | Lock Baton's editor group when it opens beside your code. |
 | `baton.cliPath` | empty | Full path to the Claude CLI. When empty, Baton uses the newest installed copy that supports `--allow-account-switch`. |
 
 ## Privacy

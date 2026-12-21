@@ -49,21 +49,65 @@ const SESSIONS = [
       p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       await p.addInitScript((theme) => {
         window.events = [];
-        window.acquireVsCodeApi = () => ({ postMessage: (m) => window.events.push(m) });
+        window.saved = { sessionId: "s2", profileId: "work", mode: "read", draft: "Saved draft" };
+        window.acquireVsCodeApi = () => ({
+          postMessage: (m) => m.type !== "focus" && window.events.push(m),
+          getState: () => window.saved,
+          setState: (s) => {
+            window.saved = s;
+          },
+        });
         document.addEventListener("DOMContentLoaded", () => document.body.classList.add(`vscode-${theme}`));
       }, theme);
       await p.goto(page);
       const push = (data) => p.evaluate((data) => window.dispatchEvent(new MessageEvent("message", { data })), data);
       const last = () => p.evaluate(() => window.events.at(-1));
       const shot = (name) => shots && p.screenshot({ path: path.join(shots, `${width}-${theme}-${name}.png`) });
-      assert.equal((await last()).type, "ready");
+      assert.deepEqual(await last(), { type: "ready", sessionId: "s2", profileId: "work" });
+      assert.equal(await p.inputValue("#draft"), "Saved draft");
+      assert.equal(await p.inputValue("#mode"), "read");
+      await p.selectOption("#mode", "ask");
+      await p.fill("#draft", "");
 
-      await push({ kind: "init", folder: "demo" });
+      await push({ kind: "init", folder: "demo", root: "/demo", sessionId: "" });
       await push({ kind: "busy", busy: false });
       await push({ kind: "profiles", profiles: PROFILES, activeId: "work" });
       await push({ kind: "sessions", sessions: SESSIONS });
       assert.equal(await p.innerText("#whoLabel"), "Work");
       await shot("empty");
+
+      await push({
+        kind: "references",
+        references: [
+          { path: "src/a.ts", lines: [3, 9] },
+          { path: "src", folder: true },
+          { path: "b.md", lines: [1, 1], snippet: "```js\n```" },
+        ],
+      });
+      assert.equal(
+        await p.inputValue("#draft"),
+        'Project file: "src/a.ts", lines 3-9\nProject folder: "src"\nProject file: "b.md", line 1, with unsaved changes:\n````\n```js\n```\n````\n',
+      );
+      await p.waitForFunction(() => window.saved.root === "/demo" && window.saved.draft.startsWith("Project file"));
+
+      if (width === 380) {
+        await p.setViewportSize({ width: 290, height: 760 });
+        const box = async (id) => p.locator(id).boundingBox();
+        const [frame, send, headline] = [await box(".box"), await box("#send"), await box("#headline")];
+        assert.equal(send.width, 34);
+        assert(send.x + send.width <= frame.x + frame.width - 8);
+        assert(headline.width >= 110);
+        assert.equal(await p.evaluate(() => document.body.scrollWidth <= innerWidth), true);
+        await shot("sidebar");
+        await p.setViewportSize({ width, height: 760 });
+      }
+
+      await p.click("#newTab");
+      assert.deepEqual(await last(), { type: "openTab", sessionId: "" });
+      if (width <= 760) await p.click("#open");
+      await p.click(".thread:has-text('Fix checkout')", { modifiers: ["ControlOrMeta"] });
+      assert.deepEqual(await last(), { type: "openTab", sessionId: "s1" });
+      if (width <= 760) await p.mouse.click(width - 10, 300);
 
       await p.fill("#draft", "Test");
       await p.keyboard.press("Shift+Enter");

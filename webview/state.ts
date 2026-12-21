@@ -6,6 +6,7 @@ export const state = {
   activeProfile: "",
   sessionId: "",
   folder: "Workspace",
+  root: "",
   busy: false,
   sending: false,
   submitted: false,

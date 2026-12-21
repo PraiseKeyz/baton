@@ -470,6 +470,7 @@ textarea {
   color: var(--warn);
 }
 #send {
+  flex: none;
   width: 34px;
   height: 34px;
   padding: 0;
@@ -913,6 +914,23 @@ body.closed #open {
     right: 8px;
     min-width: 0;
     max-width: none;
+  }
+}
+@media (max-width: 360px) {
+  #refresh,
+  #newTab,
+  .picker .chip > svg {
+    display: none;
+  }
+  header button.icon {
+    padding: 6px;
+  }
+  #mode {
+    max-width: 45%;
+  }
+  .picker,
+  .chip {
+    max-width: 90px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

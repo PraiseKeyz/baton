@@ -12,7 +12,7 @@ export function startPreview(update: (message: ToWebview) => void): void {
     }
     setStatus("Preview only · Open Baton in VS Code to use Claude");
   });
-  update({ kind: "init", folder: "Example project" });
+  update({ kind: "init", folder: "Example project", root: "", sessionId: "" });
   update({ kind: "busy", busy: false });
   update({ kind: "profiles", profiles: PROFILES, activeId: "work" });
   update({

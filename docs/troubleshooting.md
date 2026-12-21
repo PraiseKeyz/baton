@@ -25,6 +25,10 @@ The account behind that profile changed after Baton last checked it, for example
 
 Baton only lists conversations that Claude Code saved for the folder that is open. Open the folder where the conversation was started. If the conversation came from a very deep path, see [Project folders](platform-support.md#project-folders).
 
+## "This conversation is running in another Baton chat"
+
+Another chat is still working on that conversation. Wait for it to finish, or stop it there, then send again.
+
 ## Claude refuses to continue a conversation from another account
 
 Baton only adds `--allow-account-switch` after you agree in the consent prompt. If you declined, choose the conversation again and send. Baton asks once more.

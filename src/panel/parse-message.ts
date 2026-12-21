@@ -11,6 +11,14 @@ export function parseMessage(raw: unknown): ToHost | undefined {
   const profileId = str(f, "profileId");
   switch (f.type) {
     case "ready":
+      return { type: "ready", sessionId: str(f, "sessionId"), profileId };
+    case "focus":
+      return { type: "focus", focused: f.focused === true };
+    case "session":
+    case "openTab": {
+      const sessionId = str(f, "sessionId");
+      return sessionId === undefined ? undefined : { type: f.type, sessionId };
+    }
     case "refresh":
     case "attach":
     case "stop":

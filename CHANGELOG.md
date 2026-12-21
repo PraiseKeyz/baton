@@ -2,6 +2,24 @@
 
 All notable changes to Baton are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Baton button in the editor title bar. It opens the chat beside your file.
+- Baton locks its editor group when it opens beside your code, so files you open don't replace the chat. Turn this off with `baton.lockEditorGroup`.
+- **Add to Baton** in the editor menu, and **Add File to Baton** in the Explorer and tab menus. Selected lines are added with their line numbers, and unsaved text is included.
+- Shortcuts: **Alt+Shift+J** switches between code and chat, and **Alt+Shift+K** adds the selected lines.
+- Baton can be docked in the sidebar with **Open in Sidebar**. Set `baton.location` to `sidebar` to always open it there.
+- Several chats at once, each in its own tab with its own account. Tabs are named after their conversation.
+- Chats come back after VS Code restarts, with their conversation, account, permission mode and unsent message.
+
+### Changed
+
+- Baton opens beside your code instead of on top of it.
+- A conversation can only run in one chat at a time. Sending from a second chat moves the conversation there.
+- The panel layout fits narrow sidebars.
+
 ## [1.0.0] - 2026-12-21
 
 First public release, under the name **Baton: Multi-Account Chat (Powered by Claude)** and the extension ID `praisekeyz.baton-accounts`.
