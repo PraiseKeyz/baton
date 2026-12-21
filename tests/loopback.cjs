@@ -1,127 +1,144 @@
-const http = require("http"),
-  fs = require("fs"),
-  path = require("path"),
-  cp = require("child_process");
+const http = require("node:http");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const cp = require("node:child_process");
+const assert = require("node:assert/strict");
+const { buildArgs } = require("../dist/runner/args");
+const { ClaudeProcess } = require("../dist/runner/claude-process");
+const { prepareProfileDir } = require("../dist/profiles/layout");
+const { listSessions } = require("../dist/sessions/index");
+
 const bin = process.env.RELAY_TEST_CLI;
-if (!path.isAbsolute(bin))
-  throw Error("Provide an absolute RELAY_TEST_CLI path");
-const cwd = fs.mkdtempSync(path.join(require("os").tmpdir(), "relay-test-"));
+if (!bin || !path.isAbsolute(bin)) throw new Error("Set RELAY_TEST_CLI to an absolute Claude binary path");
+
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "relay-cli-")));
+const cwd = path.join(home, "project");
+const shared = path.join(home, "claude-default");
+fs.mkdirSync(cwd);
+const profiles = ["work", "personal"].map((name) => {
+  const dir = path.join(home, "profiles", name);
+  prepareProfileDir(dir, shared);
+  return dir;
+});
+
+function sse(res, block, deltaPayload, stop) {
+  const events = [
+    ["message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: "claude-test", content: [], usage: { input_tokens: 2, output_tokens: 0 } } }],
+    ["content_block_start", { index: 0, content_block: block }],
+    ["content_block_delta", { index: 0, delta: deltaPayload }],
+    ["content_block_stop", { index: 0 }],
+    ["message_delta", { delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 5 } }],
+    ["message_stop", {}],
+  ];
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  for (const [type, data] of events) res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+  res.end();
+}
+
 const server = http.createServer((req, res) => {
-  let buf = "";
-  req.on("data", (d) => (buf += d));
+  let raw = "";
+  req.on("data", (d) => (raw += d));
   req.on("end", () => {
     if (!req.url.startsWith("/v1/messages")) return res.end("{}");
-    const done = buf.includes('"tool_result"');
-
-    const events = [
-      [
-        "message_start",
-        {
-          message: {
-            id: "msg_123",
-            type: "message",
-            role: "assistant",
-            model: "claude-sonnet-4-6",
-            content: [],
-            usage: { input_tokens: 2, output_tokens: 0 },
-          },
-        },
-      ],
-      [
-        "content_block_start",
-        {
-          index: 0,
-          content_block: done
-            ? { type: "text", text: "" }
-            : { type: "tool_use", id: "toolu_123", name: "Write", input: {} },
-        },
-      ],
-      [
-        "content_block_delta",
-        {
-          index: 0,
-          delta: done
-            ? { type: "text_delta", text: "DONE" }
-            : {
-                type: "input_json_delta",
-                partial_json: JSON.stringify({
-                  file_path: cwd + "/fixture.txt",
-                  content: "write-ok",
-                }),
-              },
-        },
-      ],
-      ["content_block_stop", { index: 0 }],
-      [
-        "message_delta",
-        {
-          delta: {
-            stop_reason: done ? "end_turn" : "tool_use",
-            stop_sequence: null,
-          },
-          usage: { output_tokens: 5 },
-        },
-      ],
-      ["message_stop", {}],
-    ];
-    res.writeHead(200, { "content-type": "text/event-stream" });
-    for (let [type, data] of events)
-      res.write(
-        "event: " +
-          type +
-          "\ndata: " +
-          JSON.stringify({ type, ...data }) +
-          "\n\n",
+    let messages = "";
+    try {
+      messages = JSON.stringify(JSON.parse(raw).messages ?? []);
+    } catch {}
+    raw = messages;
+    const run = raw.lastIndexOf("Run test");
+    const say = raw.lastIndexOf("Say ");
+    const result = raw.lastIndexOf('"tool_result"');
+    const latest = Math.max(run, say, result);
+    const toolResult = latest === result && result >= 0;
+    const text = raw.slice(say);
+    if (latest === run && run >= 0)
+      return sse(
+        res,
+        { type: "tool_use", id: "toolu_1", name: "Write", input: {} },
+        { type: "input_json_delta", partial_json: JSON.stringify({ file_path: path.join(cwd, "fixture.txt"), content: "write-ok" }) },
+        "tool_use",
       );
-    res.end();
+    const said = say >= 0 ? (/^Say (\w+)/.exec(text)?.[1] ?? "none") : "none";
+    const reply = toolResult ? "DONE" : `ECHO ${said}`;
+    sse(res, { type: "text", text: "" }, { type: "text_delta", text: reply }, "end_turn");
   });
 });
+
+const children = [];
+
+function start(configDir, options, port, events) {
+  const child = cp.spawn(bin, buildArgs(options), {
+    cwd,
+    env: {
+      HOME: home,
+      PATH: "/usr/bin:/bin",
+      CLAUDE_CONFIG_DIR: configDir,
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+      ANTHROPIC_API_KEY: "test",
+      ANTHROPIC_BASE_URL: `http://127.0.0.1:${port}`,
+    },
+  });
+  children.push(child);
+  let proc;
+  proc = new ClaudeProcess(child, options.mode, (e) => {
+    events.push(e);
+    if (e.kind === "permission")
+      proc.decide(e.request.token, e.request.name === "Write" && e.request.input.file_path === path.join(cwd, "fixture.txt"));
+  });
+  return proc;
+}
+
+const text = (events) =>
+  events
+    .filter((e) => e.kind === "delta")
+    .map((e) => e.text)
+    .join("");
+
 server.listen(0, "127.0.0.1", async () => {
-  const x = require("../dist/stream");
-  const assert = require("node:assert/strict");
-  const id = require("crypto").randomUUID();
+  const port = server.address().port;
+  const id = require("node:crypto").randomUUID();
+  const timer = setTimeout(() => {
+    console.error("Timed out");
+    process.exit(1);
+  }, 90_000);
   try {
-    for (const resume of [false, true]) {
-      const args = x.args(id, resume, "ask");
-      const c = cp.spawn(bin, args, {
-        cwd,
-        env: {
-          HOME: cwd,
-          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
-          PATH: "/usr/bin:/bin",
-          CLAUDE_CONFIG_DIR: cwd + "/conf",
-          ANTHROPIC_API_KEY: "test",
-          ANTHROPIC_BASE_URL: "http://127.0.0.1:" + server.address().port,
-        },
-        timeout: 15000,
-      });
-      const events = [];
-      const turn = x.stream(
-        c,
-        resume ? "Continue the fixture" : "Run test",
-        "ask",
-        (e) => {
-          events.push(e);
-          if (e.permission)
-            turn.decide(
-              e.permission.token,
-              !resume &&
-                e.permission.name === "Write" &&
-                e.permission.input.file_path === cwd + "/fixture.txt",
-            );
-        },
-      );
-      const r = await turn.done;
-      assert.equal(r.session_id, id);
-      assert.equal(r.is_error, false);
-      assert.equal(events.map((e) => e.delta).join(""), "DONE");
-      if (!resume) {
-        assert(events.some((e) => e.permission));
-        assert.equal(fs.readFileSync(cwd + "/fixture.txt", "utf8"), "write-ok");
-      }
-      console.log(resume ? "Streamed resume passed" : "Streamed write passed");
-    }
+    const events = [];
+    const first = start(profiles[0], { sessionId: id, resume: false, mode: "ask", allowAccountSwitch: false }, port, events);
+    const r1 = await first.send("Run test");
+    assert.equal(r1.is_error, false, r1.result);
+    assert.equal(r1.session_id, id);
+    assert.equal(text(events), "DONE");
+    assert(events.some((e) => e.kind === "permission"));
+    assert.equal(fs.readFileSync(path.join(cwd, "fixture.txt"), "utf8"), "write-ok");
+    console.log("Turn 1 wrote a file after permission");
+
+    events.length = 0;
+    const r2 = await first.send("Say second");
+    assert.equal(r2.is_error, false, r2.result);
+    assert.equal(r2.session_id, id);
+    assert.equal(text(events), "ECHO second");
+    console.log("Turn 2 reused the running process");
+    first.dispose();
+
+    const sessions = listSessions(cwd, shared);
+    assert(sessions.some((s) => s.id === id), "transcript is in the shared projects folder");
+    console.log("Transcript landed in the shared projects folder");
+
+    events.length = 0;
+    const second = start(profiles[1], { sessionId: id, resume: true, mode: "read", allowAccountSwitch: true }, port, events);
+    const r3 = await second.send("Say third");
+    assert.equal(r3.is_error, false, r3.result);
+    assert.equal(r3.session_id, id);
+    assert.equal(text(events), "ECHO third");
+    second.dispose();
+    console.log("Second profile resumed the same conversation");
+  } catch (error) {
+    console.error(error);
+    process.exitCode = 1;
   } finally {
+    clearTimeout(timer);
+    for (const child of children) if (child.exitCode === null) child.kill("SIGTERM");
     server.close();
   }
 });

@@ -1,13 +1,15 @@
 {
   "name": "relay-claude",
   "displayName": "Relay for Claude Code",
-  "version": "0.4.2",
+  "version": "1.0.0",
   "publisher": "local-praise",
-  "description": "Local multi-account chat for Claude Code",
+  "description": "Chat with Claude Code using several Claude accounts, each signed in at once, and carry a conversation from one account to another.",
+  "license": "UNLICENSED",
   "engines": {
     "vscode": "^1.100.0"
   },
   "main": "./dist/extension.js",
+  "icon": "media/icon.png",
   "categories": [
     "Other"
   ],
@@ -23,21 +25,48 @@
     "commands": [
       {
         "command": "relay.open",
-        "title": "Relay: Open Claude Chat"
+        "title": "Open Claude Chat",
+        "category": "Relay"
+      },
+      {
+        "command": "relay.openTerminal",
+        "title": "Open Claude Terminal as Account…",
+        "category": "Relay"
+      },
+      {
+        "command": "relay.addAccount",
+        "title": "Add Claude Account",
+        "category": "Relay"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Relay",
+      "properties": {
+        "relay.cliPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Absolute path to the `claude` executable. Leave empty to use the newest installed Claude Code that supports `--allow-account-switch`."
+        }
+      }
+    }
   },
   "scripts": {
-    "build": "tsc -p .",
-    "test": "npm run build && node --test tests/stream.cjs",
-    "test:chat": "node tests/chat.cjs",
-    "test:cli": "node tests/loopback.cjs"
+    "build:host": "tsc -p .",
+    "build:webview": "esbuild webview/main.ts --bundle --format=iife --target=es2022 --outfile=media/chat.js",
+    "build": "npm run build:host && npm run build:webview",
+    "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.webview.json",
+    "test": "npm run build && node --test tests/unit/",
+    "test:chat": "npm run build:webview && node tests/chat.cjs",
+    "test:cli": "npm run build:host && node tests/loopback.cjs",
+    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --allow-missing-repository --out relay.vsix"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/vscode": "1.100.0",
-    "typescript": "5.9.3",
-    "playwright-core": "1.66.0"
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.12",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
   },
   "activationEvents": [
     "onStartupFinished"

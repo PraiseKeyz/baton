@@ -1,0 +1,56 @@
+import type { ToWebview } from "../src/panel/protocol";
+import { onPreviewEmit } from "./bridge";
+import { setStatus } from "./status";
+
+const HOUR = 3_600_000;
+
+export function startPreview(update: (message: ToWebview) => void): void {
+  onPreviewEmit((message) => {
+    if (message.type === "selectProfile") {
+      update({ kind: "profiles", profiles: PROFILES, activeId: message.profileId });
+      return;
+    }
+    setStatus("Preview only · Open Relay in VS Code to use Claude");
+  });
+  update({ kind: "init", folder: "Example project" });
+  update({ kind: "busy", busy: false });
+  update({ kind: "profiles", profiles: PROFILES, activeId: "work" });
+  update({
+    kind: "sessions",
+    sessions: [
+      ["Review authentication flow", 0.5, "work"],
+      ["Plan the dashboard redesign", 15, "personal"],
+      ["Fix search pagination", 40, "work"],
+      ["Update email templates", 70, undefined],
+    ].map(([title, hours, owner], i) => ({
+      id: `example-${i}`,
+      title: String(title),
+      time: Date.now() - Number(hours) * HOUR,
+      size: 380_000 * (i + 1),
+      ownerProfileId: owner === undefined ? undefined : String(owner),
+      ownerLabel: owner === "personal" ? "Personal" : owner === "work" ? "Work" : undefined,
+    })),
+  });
+}
+
+const PROFILES = [
+  { id: "default", label: "Default", isDefault: true, state: "signedOut" as const },
+  {
+    id: "work",
+    label: "Work",
+    isDefault: false,
+    state: "signedIn" as const,
+    email: "you@company.example",
+    orgName: "Company",
+    plan: "max",
+  },
+  {
+    id: "personal",
+    label: "Personal",
+    isDefault: false,
+    state: "signedIn" as const,
+    email: "you@example.com",
+    orgName: "Personal",
+    plan: "pro",
+  },
+];

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="{{csp}}" />
+    <link rel="stylesheet" href="{{css}}" />
+  </head>
+  <body>
+    <div id="shade" hidden></div>
+    <aside>
+      <div class="row brand">
+        <i data-icon="logo"></i><span class="grow">Relay</span
+        ><button id="collapse" class="icon" title="Hide conversations" data-icon="panel"></button>
+      </div>
+      <button class="primary wide" id="new">
+        <i data-icon="plus"></i><span class="grow">New conversation</span><kbd>⌥ N</kbd>
+      </button>
+      <label class="search row"
+        ><i data-icon="search"></i
+        ><input id="query" type="search" placeholder="Search conversations" aria-label="Search conversations"
+      /></label>
+      <nav id="history" aria-label="Conversations"></nav>
+      <button id="account" class="account">
+        <span id="initial" class="avatar">·</span
+        ><span class="grow"
+          ><span class="cut" id="accountLabel">Checking accounts…</span
+          ><small class="cut" id="accountDetail">Manage accounts</small></span
+        ><i data-icon="swap"></i>
+      </button>
+    </aside>
+    <main>
+      <header class="row">
+        <button id="open" class="icon" data-icon="panel" title="Conversations"></button>
+        <div class="grow">
+          <div class="row project"><i data-icon="folder"></i><span class="cut" id="folder">Workspace</span></div>
+          <div id="headline" class="cut">New conversation</div>
+        </div>
+        <small id="detail"></small
+        ><button id="refresh" class="icon" title="Refresh accounts and conversations" data-icon="refresh"></button
+        ><button id="terminal" class="icon" title="Open Claude in a terminal as this account" data-icon="terminal"></button
+        ><button id="quick" class="icon" data-icon="plus" title="New conversation"></button
+        ><button id="people" class="icon" title="Manage accounts" data-icon="user"></button>
+      </header>
+      <div id="feed">
+        <div class="wrap" id="empty">
+          <div class="emblem"><i data-icon="logo"></i></div>
+          <h1>What are we building?</h1>
+          <p class="muted">Start with a prompt or pick up a conversation with any of your accounts.</p>
+          <div class="cards">
+            <button data-fill="Explain this project’s architecture and point out its main entry points.">
+              <i data-icon="layers"></i>Explore project<small>Map the codebase</small>
+            </button>
+            <button data-fill="Review the following code for bugs and edge cases: ">
+              <i data-icon="code"></i>Review code<small>Find potential issues</small>
+            </button>
+            <button data-fill="Help me plan this change before editing any files: ">
+              <i data-icon="plan"></i>Plan a change<small>Break work into steps</small>
+            </button>
+          </div>
+        </div>
+        <button hidden id="older" class="ghost">Load earlier messages</button>
+        <div class="wrap" id="messages"></div>
+      </div>
+      <footer class="wrap">
+        <button hidden id="latest">↓ Latest</button>
+        <div id="limit" class="banner warn" hidden role="alert">
+          <div class="row"><i data-icon="alert"></i><strong class="grow" id="limitTitle"></strong></div>
+          <p id="limitText" class="muted"></p>
+          <div class="row wrap-row" id="limitOptions"></div>
+        </div>
+        <div id="handoff" class="banner" hidden>
+          <i data-icon="swap"></i><span id="handoffText" class="grow"></span>
+        </div>
+        <div id="review" hidden role="region" aria-label="Tool permission">
+          <strong id="operation"></strong>
+          <pre id="payload"></pre>
+          <small id="warning"></small>
+          <div class="row end">
+            <button id="deny" class="ghost">Deny</button
+            ><button class="primary" id="allow">Allow once</button
+            ><button id="abort" class="ghost">Stop</button>
+          </div>
+        </div>
+        <div class="box">
+          <small id="rulesInfo" hidden></small>
+          <textarea id="draft" rows="2" aria-label="Message Claude" placeholder="Ask Claude about this project…"></textarea>
+          <div class="row">
+            <button id="attach" class="icon" title="Reference a project file" data-icon="paperclip"></button>
+            <select
+              id="mode"
+              aria-label="Permissions"
+              title="Always ask requests approval for commands and edits. Auto lets Claude evaluate them. Claude rules uses saved permissions. Read only allows reading files."
+            >
+              <option value="ask">Always ask</option>
+              <option value="auto">Auto</option>
+              <option value="rules">Claude rules</option>
+              <option value="read">Read only</option>
+            </select>
+            <div class="picker">
+              <button id="who" class="chip" aria-haspopup="menu" aria-expanded="false" title="Account for the next message">
+                <span class="avatar small" id="whoInitial">·</span><span class="cut" id="whoLabel">Account</span
+                ><i data-icon="chevron"></i>
+              </button>
+              <div id="whoMenu" class="menu" role="menu" hidden></div>
+            </div>
+            <span class="grow"></span><small class="hint">Enter to send</small
+            ><button id="stop" class="danger" hidden>Stop</button
+            ><button id="send" class="primary" title="Send message" data-icon="arrow"></button>
+          </div>
+        </div>
+        <div class="row foot">
+          <small id="status" role="status">Claude Code</small><small id="identity"></small>
+        </div>
+      </footer>
+    </main>
+    <dialog id="accounts" aria-labelledby="accountsTitle">
+      <div class="row">
+        <h3 class="grow" id="accountsTitle">Accounts</h3>
+        <button id="close" class="icon" data-icon="close" title="Close"></button>
+      </div>
+      <p class="muted">
+        Each account keeps its own sign-in, so switching never signs you out. Conversations, settings and skills are
+        shared between them.
+      </p>
+      <section id="profiles"></section>
+      <div class="row">
+        <button id="add" class="primary grow"><i data-icon="plus"></i>Add account</button
+        ><button id="verify" class="ghost"><i data-icon="refresh"></i>Refresh</button>
+      </div>
+    </dialog>
+    <script src="{{markdown}}" nonce="{{nonce}}"></script>
+    <script src="{{js}}" nonce="{{nonce}}"></script>
+  </body>
+</html>
