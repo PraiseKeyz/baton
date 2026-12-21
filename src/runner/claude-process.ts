@@ -176,8 +176,10 @@ export class ClaudeProcess {
     const input = request?.input ?? {};
     const token = randomUUID();
     this.permissions.set(requestId, { token, input });
-    if (request?.subtype !== "can_use_tool" || !request.input || !this.permitted(request.tool_name, input))
-      return this.respond(requestId, false);
+    if (request?.subtype !== "can_use_tool" || !request.input || !this.permitted(request.tool_name, input)) {
+      this.respond(requestId, false);
+      return;
+    }
     this.sink({
       kind: "permission",
       request: { token, name: request.tool_name ?? "", input, toolId: request.tool_use_id },
@@ -201,7 +203,8 @@ export class ClaudeProcess {
   private handle(event: CliEvent): void {
     switch (event.type) {
       case "control_request":
-        return this.request(event);
+        this.request(event);
+        return;
       case "control_cancel_request": {
         const entry = event.request_id ? this.permissions.get(event.request_id) : undefined;
         if (entry && event.request_id) {
