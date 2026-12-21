@@ -35,12 +35,28 @@ function serve() {
   };
   createInterface({ input: process.stdin }).on("line", async (line) => {
     const event = JSON.parse(line);
+    if (event.request?.subtype === "initialize")
+      return emit({
+        type: "control_response",
+        response: {
+          subtype: "success",
+          response: {
+            models: [
+              { value: "default", displayName: "Default", description: "Recommended", supportedEffortLevels: ["low", "high"] },
+              { value: "opus", displayName: "Opus", description: "Most capable", supportedEffortLevels: ["low", "high"] },
+            ],
+            commands: [{ name: "deploy", description: "Ship it", argumentHint: "<env>" }],
+          },
+        },
+      });
     if (event.type !== "user") return;
-    const text = event.message.content;
-    save("user", text);
+    const { content } = event.message;
+    const text = typeof content === "string" ? content : (content.find((c) => c.type === "text")?.text ?? "");
+    save("user", content);
     if (text.startsWith("Slow")) await new Promise((done) => setTimeout(done, 4000));
     if (text.startsWith("Edit ")) edit(text.slice(5));
-    const reply =`Reply to ${text.split("\n")[0]}`;
+    const flags = text.startsWith("Flags") ? ` with ${value("--model")} ${value("--effort")}` : "";
+    const reply = `Reply to ${text.split("\n")[0]}${flags}`;
     save("assistant", reply);
     emit({ type: "stream_event", event: { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: reply } } });
     emit({ type: "result", session_id: sessionId, result: reply, duration_ms: 10 });

@@ -47,6 +47,8 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 
 `tests/chat.cjs` fills in the placeholders in `media/chat.html`, loads the page in Chrome, and stands in for VS Code's messaging. It checks sending, streaming Markdown, tool rows, permission review, the account menu, the cross-account note, the usage-limit notice and the accounts dialog. It does this at 1140 and 380 pixels wide, in the dark and light themes, and fails on any page error.
 
+`tests/composer.cjs` runs in the same command. It checks the model picker, `@` and `/` suggestions, images, questions and plans at 900 and 300 pixels.
+
 `tests/responsive.cjs` runs in the same command. It checks 18 widths from 180 to 900 pixels in five states, and fails if anything overlaps, spills out of its row or gets squashed.
 
 ### VS Code test
@@ -55,12 +57,16 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 
 ### Real-CLI test
 
-`tests/loopback.cjs` starts a fake Messages API on `127.0.0.1` and creates two profile folders in a temporary home folder. It then checks four things:
+`tests/loopback.cjs` starts a fake Messages API on `127.0.0.1` and creates two profile folders in a temporary home folder. It then checks that:
 
 1. A new conversation asks for permission and writes a file.
 2. A second message goes to the same running process.
 3. The transcript lands in the shared `projects` folder.
 4. The second profile resumes the same conversation with `--allow-account-switch`.
+5. The CLI lists its models and commands without saving a conversation.
+6. The model, effort, mentioned files and an image reach the API.
+7. A project command runs.
+8. Claude asks a question, revises its plan after feedback, and has it approved.
 
 ```sh
 BATON_TEST_CLI="$HOME/.vscode/extensions/anthropic.claude-code-<version>-<platform>/resources/native-binary/claude" npm run test:cli

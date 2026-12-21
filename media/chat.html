@@ -56,7 +56,7 @@
             <button data-fill="Review the following code for bugs and edge cases: ">
               <i data-icon="code"></i>Review code<small>Find potential issues</small>
             </button>
-            <button data-fill="Help me plan this change before editing any files: ">
+            <button data-fill="Help me plan this change: " data-mode="plan">
               <i data-icon="plan"></i>Plan a change<small>Break work into steps</small>
             </button>
           </div>
@@ -85,17 +85,29 @@
           </div>
         </div>
         <div class="box">
+          <div id="suggest" class="menu" role="listbox" aria-label="Suggestions" hidden></div>
           <small id="rulesInfo" hidden></small>
-          <textarea id="draft" rows="2" aria-label="Message Claude" placeholder="Ask Claude about this project…"></textarea>
+          <div id="images" class="thumbs" hidden></div>
+          <textarea
+            id="draft"
+            rows="2"
+            role="combobox"
+            aria-label="Message Claude"
+            aria-autocomplete="list"
+            aria-controls="suggest"
+            aria-expanded="false"
+            placeholder="Ask Claude… @ for files, / for commands"
+          ></textarea>
           <div class="row tools">
-            <button id="attach" class="icon" title="Reference a project file" data-icon="paperclip"></button>
+            <button id="attach" class="icon" title="Attach images or project files" data-icon="paperclip"></button>
             <select
               id="mode"
               aria-label="Permissions"
-              title="Always ask requests approval for commands and edits. Auto lets Claude evaluate them. Claude rules uses saved permissions. Read only allows reading files."
+              title="Always ask requests approval for commands and edits. Auto lets Claude evaluate them. Plan proposes a plan before changing anything. Claude rules uses saved permissions. Read only allows reading files."
             >
               <option value="ask">Always ask</option>
               <option value="auto">Auto</option>
+              <option value="plan">Plan</option>
               <option value="rules">Claude rules</option>
               <option value="read">Read only</option>
             </select>
@@ -113,6 +125,12 @@
         </div>
         <div class="row foot">
           <small id="status" role="status">Powered by Claude</small><small id="identity"></small>
+          <div class="picker model">
+            <button id="model" class="quiet" aria-haspopup="menu" aria-expanded="false">
+              <span class="cut" id="modelLabel">Default model</span><i data-icon="chevron"></i>
+            </button>
+            <div id="modelMenu" class="menu" role="menu" hidden></div>
+          </div>
         </div>
       </footer>
     </main>

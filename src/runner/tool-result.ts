@@ -53,6 +53,12 @@ export function resultDiff(details: unknown): FileDiff | undefined {
   return diff;
 }
 
+export function resultAnswers(details: unknown): Record<string, string> | undefined {
+  const answers = details && typeof details === "object" ? (details as { answers?: unknown }).answers : undefined;
+  if (!answers || typeof answers !== "object") return undefined;
+  return Object.fromEntries(Object.entries(answers).filter((e): e is [string, string] => typeof e[1] === "string"));
+}
+
 export function trimInput(input: ToolInput, limit: number): ToolInput {
   return Object.fromEntries(
     Object.entries(input).map(([key, value]) => [key, typeof value === "string" ? clip(value, limit) : value]),

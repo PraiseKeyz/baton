@@ -1,15 +1,16 @@
+import type { ImageAttachment } from "../src/panel/image";
 import type { ToWebview } from "../src/panel/protocol";
 import { hideLimit, initAccounts, openDialog, renderAccounts, showLimit } from "./accounts";
 import { emit, preview, savedChat } from "./bridge";
 import {
   focusDraft,
-  forgetDraft,
   initComposer,
   insertReferences,
   modeNote,
   resize,
   restoreDraft,
   swapDraft,
+  takeDraft,
 } from "./composer";
 import { $ } from "./dom";
 import {
@@ -30,18 +31,24 @@ import {
 } from "./feed";
 import { isMac } from "./format";
 import { hydrateIcons } from "./icons";
+import { addImages, thumbnails } from "./images";
+import { initModels, renderModel, setCapabilities, useSelection } from "./models";
 import { addRequest, clearRequests, dismissRequest } from "./permission";
 import { persist } from "./persist";
 import { startPreview } from "./preview";
 import { drawer, initSidebar, isNarrow, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { setStatus } from "./status";
+import { showFiles } from "./suggest";
 
-const BUSY_CONTROLS = "aside button, header button:not(#newTab, #steps), #older, #mode, .cards button, #attach, #who";
+const BUSY_CONTROLS =
+  "aside button, header button:not(#newTab, #steps), #older, #mode, .cards button, #attach, #who, #model";
+
+let sentImages: ImageAttachment[] = [];
 
 function idleStatus(): string {
   if (preview) return "Design preview";
-  return state.model || "Powered by Claude";
+  return "Powered by Claude";
 }
 
 function select(id: string): void {
@@ -99,6 +106,7 @@ function update(m: ToWebview): void {
     case "init":
       state.folder = m.folder;
       state.root = m.root;
+      useSelection(m.selection);
       $("folder").textContent = m.folder;
       show(m.sessionId);
       return;
@@ -131,6 +139,18 @@ function update(m: ToWebview): void {
       showHistory(m.items, m.earlier);
       if (!m.earlier) focusDraft();
       return;
+    case "capabilities":
+      if (m.profileId === state.activeProfile) setCapabilities(m);
+      return;
+    case "files":
+      showFiles(m.query, m.files);
+      return;
+    case "images":
+      void addImages(m.images);
+      return;
+    case "compacted":
+      note("Claude summarized the conversation to free up space");
+      return;
     case "references":
       insertReferences(m.references);
       return;
@@ -141,15 +161,16 @@ function update(m: ToWebview): void {
       state.submitted = true;
       state.started = Date.now();
       state.lastPrompt = m.prompt;
-      forgetDraft(state.sessionId, m.prompt);
+      sentImages = takeDraft(state.sessionId, m.prompt);
       setStatus(`Starting Claude as ${m.profileLabel}…`);
       $("stop").hidden = false;
       $("send").hidden = true;
       if (m.switched) note(`Continuing as ${m.profileLabel}`);
-      prompt(m.prompt);
+      prompt(m.prompt, thumbnails(sentImages));
       return;
     case "model":
       state.model = m.model;
+      renderModel();
       if ($<HTMLSelectElement>("mode").value === "auto")
         modeNote(m.mode === "auto" ? "Auto active · Claude reviews commands and edits." : `Auto requested · Claude reports ${m.mode}.`);
       return;
@@ -189,7 +210,7 @@ function update(m: ToWebview): void {
     case "error":
       if (m.turnFailed && state.submitted) {
         finishTurn();
-        restoreDraft(state.lastPrompt);
+        restoreDraft(state.lastPrompt, sentImages);
       }
       failure(m.message);
       if (m.limitReached) {
@@ -209,6 +230,7 @@ $("steps").addEventListener("click", () => {
   persist();
 });
 initAccounts();
+initModels();
 initSidebar(select);
 initComposer(() => select(""));
 $("older").addEventListener("click", () => {

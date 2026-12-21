@@ -104,9 +104,12 @@ const visible = (page) =>
   }, "an idle visible chat");
 
 async function command(page, title) {
-  await page.keyboard.press("F1");
   const input = page.locator(".quick-input-widget input");
-  await input.waitFor();
+  await until(async () => {
+    if (!(await input.isVisible())) await page.keyboard.press("F1");
+    await input.waitFor({ timeout: 1500 });
+    return true;
+  }, "the Command Palette");
   await input.fill(`>${title}`);
   await page.locator(".quick-input-list .monaco-list-row", { hasText: title }).first().click();
 }
@@ -166,6 +169,23 @@ const step = (name) => console.log("ok", name);
     step("the tab is named after its conversation");
 
     await visible(page);
+    await chat.click("#model");
+    await chat.click("#modelMenu button:has-text('Opus')");
+    await chat.click(".effort:has-text('High')");
+    await chat.click("#draft");
+    await page.keyboard.type("/dep");
+    await chat.waitForSelector(".option:has-text('/deploy')");
+    await chat.fill("#draft", "");
+    await page.keyboard.type("Flags @alp");
+    await chat.waitForSelector(".option:has-text('alpha.ts')");
+    await page.keyboard.press("Enter");
+    assert.equal(await chat.inputValue("#draft"), "Flags @alpha.ts ");
+    await shot(page, "composer");
+    await page.keyboard.press("Enter");
+    await chat.waitForSelector("text=Reply to Flags @alpha.ts with opus high");
+    step("the model, effort, commands and project files reach the composer and Claude");
+
+    await visible(page);
     await chat.fill("#draft", "Edit alpha.ts");
     await chat.press("#draft", "Enter");
     await chat.waitForSelector("text=Reply to Edit alpha.ts");
@@ -212,6 +232,7 @@ const step = (name) => console.log("ok", name);
     chat = await visible(page);
     await until(async () => (await chat.inputValue("#draft")) === "Half-written message", "restored draft");
     assert.equal(await chat.inputValue("#mode"), "read");
+    await until(async () => (await chat.innerText("#modelLabel")) === "Opus · High", "restored model");
     await chat.waitForSelector("text=Reply to Clash");
     assert.equal((await tabs(page)).filter((t) => t?.startsWith("First question")).length, 2);
     step("chats, drafts and modes come back after a restart");

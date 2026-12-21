@@ -10,7 +10,7 @@ function renderPage() {
   const url = (...parts) => pathToFileURL(path.join(root, ...parts)).href;
   const html = fs
     .readFileSync(path.join(root, "media/chat.html"), "utf8")
-    .replace("{{csp}}", "default-src 'none'; style-src file:; script-src file:")
+    .replace("{{csp}}", "default-src 'none'; style-src file:; script-src file:; img-src data:")
     .replaceAll("{{nonce}}", "test")
     .replace("{{css}}", url("media/chat.css"))
     .replace("{{js}}", url("media/chat.js"))
@@ -30,4 +30,17 @@ const SESSIONS = [
   { id: "s2", title: "Plan the dashboard", time: Date.now() - 90_000_000, size: 300_000, ownerProfileId: "personal", ownerLabel: "Personal" },
 ];
 
-module.exports = { PROFILES, SESSIONS, renderPage };
+const CAPABILITIES = {
+  models: [
+    { value: "default", name: "Default (recommended)", description: "Use the default model", efforts: ["low", "medium", "high", "xhigh", "max"] },
+    { value: "opus", name: "Opus", description: "For complex work and everyday tasks", efforts: ["low", "medium", "high", "xhigh", "max"] },
+    { value: "haiku", name: "Haiku", description: "Fastest for quick answers", efforts: [] },
+  ],
+  commands: [
+    { name: "compact", description: "Free up context by summarizing the conversation so far", hint: "" },
+    { name: "clear", description: "Start a new conversation", hint: "" },
+    { name: "deploy", description: "Ship the current branch", hint: "<environment>" },
+  ],
+};
+
+module.exports = { CAPABILITIES, PROFILES, SESSIONS, renderPage };

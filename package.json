@@ -233,7 +233,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "npm run build && node --test \"tests/unit/*.test.cjs\"",
-    "test:chat": "npm run build:webview && node tests/chat.cjs && node tests/responsive.cjs",
+    "test:chat": "npm run build:webview && node tests/chat.cjs && node tests/composer.cjs && node tests/responsive.cjs",
     "test:vscode": "npm run build && node tests/vscode.cjs",
     "test:cli": "npm run build:host && node tests/loopback.cjs",
     "icon": "node scripts/render-icon.cjs",

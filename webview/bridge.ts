@@ -11,6 +11,8 @@ export interface SavedChat {
   mode: string;
   draft: string;
   view: string;
+  model: string;
+  effort: string;
 }
 
 export function savedChat(): Partial<SavedChat> {

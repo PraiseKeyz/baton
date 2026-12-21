@@ -12,6 +12,7 @@ import {
 } from "./config";
 import { ChatHub, pickFolder } from "./panel/chat-hub";
 import { ConsentStore } from "./panel/consent";
+import { ModelStore } from "./panel/model-store";
 import { AccountService } from "./profiles/service";
 import { ProfileStore } from "./profiles/store";
 
@@ -31,7 +32,7 @@ export function activate(ctx: v.ExtensionContext): void {
   const secondary = hasSecondarySidebar();
   void v.commands.executeCommand("setContext", CONTEXT_NO_SECONDARY, !secondary);
   const hub = new ChatHub(
-    { accounts, consent, extensionUri: ctx.extensionUri, cli },
+    { accounts, consent, models: new ModelStore(ctx.globalState), extensionUri: ctx.extensionUri, cli },
     secondary ? VIEWS.secondary : VIEWS.primary,
   );
 

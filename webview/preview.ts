@@ -16,6 +16,15 @@ export function startPreview(update: (message: ToWebview) => void): void {
   update({ kind: "busy", busy: false });
   update({ kind: "profiles", profiles: PROFILES, activeId: "work" });
   update({
+    kind: "capabilities",
+    profileId: "work",
+    models: [
+      { value: "default", name: "Default", description: "Recommended for your plan", efforts: ["low", "medium", "high"] },
+      { value: "opus", name: "Opus", description: "For complex work", efforts: ["low", "medium", "high"] },
+    ],
+    commands: [{ name: "compact", description: "Summarize the conversation to free up space", hint: "" }],
+  });
+  update({
     kind: "sessions",
     sessions: [
       ["Review authentication flow", 0.5, "work"],

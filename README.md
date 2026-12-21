@@ -48,11 +48,21 @@ Baton opens in a tab beside your file and locks that editor group, so files you 
 
 To send code to the chat, select it and choose **Add to Baton** from the right-click menu. In the Explorer, right-click a file or folder and choose **Add File to Baton**.
 
+### Choose a model and effort
+
+The button at the bottom right of the chat lists the models your account can use, and the effort levels each one supports. Your choice applies from the next message, and new chats start with the last one you used.
+
+### Mention files, run commands and add images
+
+- Type **@** to find a project file or folder and add it to your message.
+- Type **/** at the start of a message to see Claude Code's commands, and your own commands and skills. Commands that only work in the terminal are left out. `/clear` starts a new conversation.
+- Paste or drop an image into the message box, or attach one with the paperclip button. You can add up to 10 images to a message, and large ones are made smaller first. VS Code may need you to hold **Shift** while you drop.
+
 ### Open several chats
 
 Click **New chat in a new tab** at the top of the chat, or hold Ctrl (Cmd on macOS) and click a conversation in the list. Each chat has its own conversation and account. A conversation can only run in one chat at a time.
 
-When VS Code restarts, open chats come back with their conversation, account, permission mode and unsent message.
+When VS Code restarts, open chats come back with their conversation, account, model, permission mode and unsent message. Images you haven't sent are not kept.
 
 ### Continue a conversation with another account
 
@@ -75,7 +85,12 @@ The permission menu controls what Claude may do:
 | Always ask | Read files freely, and ask before every command or file edit. |
 | Auto | Uses Claude Code's auto mode, where Claude decides which commands and edits need your approval. |
 | Claude rules | Follow the permission rules saved in your Claude Code settings. |
+| Plan | Explore the project and propose a plan. Nothing changes until you approve it, and edits still ask first. |
 | Read only | Read and search files only. |
+
+When a plan is ready, choose **Approve plan** to start the work, or say what should change and choose **Keep planning**. After you approve, the menu goes back to **Always ask**.
+
+Claude can also ask you questions in any mode. Pick an answer, type your own, or skip them.
 
 Your Claude Code settings, hooks and managed policies still apply. No mode is a sandbox: approved commands run with your user's rights.
 

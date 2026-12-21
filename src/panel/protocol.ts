@@ -1,7 +1,10 @@
 import type { ProfileState } from "../profiles/types";
 import type { PermissionMode } from "../runner/args";
-import type { PermissionRequest, ToolUpdate } from "../runner/turn-events";
+import type { Capabilities } from "../runner/capabilities";
+import type { DecisionReply, PermissionRequest, ToolUpdate } from "../runner/turn-events";
 import type { HistoryItem } from "../sessions/history";
+import type { ImageAttachment } from "./image";
+import type { FileMatch } from "./rank-files";
 import type { Reference } from "./reference";
 
 export type FeedItem = Exclude<HistoryItem, { kind: "owner" }>;
@@ -26,6 +29,19 @@ export interface SessionView {
   ownerProfileId?: string;
 }
 
+export interface ModelSelection {
+  model: string;
+  effort: string;
+}
+
+export interface SendRequest extends ModelSelection {
+  sessionId: string;
+  profileId: string;
+  text: string;
+  mode: PermissionMode;
+  images: ImageAttachment[];
+}
+
 export type ToHost =
   | { type: "ready"; sessionId?: string; profileId?: string }
   | { type: "refresh" }
@@ -35,9 +51,10 @@ export type ToHost =
   | { type: "openFile"; path: string; line?: number }
   | { type: "history"; sessionId: string; before?: number }
   | { type: "attach" }
-  | { type: "send"; sessionId: string; profileId: string; text: string; mode: PermissionMode }
+  | ({ type: "send" } & SendRequest)
+  | { type: "searchFiles"; query: string }
   | { type: "stop" }
-  | { type: "decision"; token: string; allow: boolean }
+  | ({ type: "decision"; token: string; allow: boolean } & DecisionReply)
   | { type: "selectProfile"; profileId: string }
   | { type: "addAccount" }
   | { type: "signIn"; profileId: string }
@@ -46,7 +63,11 @@ export type ToHost =
   | { type: "openTerminal"; profileId: string };
 
 export type ToWebview =
-  | { kind: "init"; folder: string; root: string; sessionId: string }
+  | { kind: "init"; folder: string; root: string; sessionId: string; selection?: ModelSelection }
+  | ({ kind: "capabilities"; profileId: string } & Capabilities)
+  | { kind: "files"; query: string; files: FileMatch[] }
+  | { kind: "images"; images: ImageAttachment[] }
+  | { kind: "compacted" }
   | { kind: "cli"; version: string }
   | { kind: "focus" }
   | { kind: "busy"; busy: boolean }

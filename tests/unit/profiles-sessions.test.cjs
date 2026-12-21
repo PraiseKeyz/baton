@@ -124,6 +124,25 @@ test("history keeps steps with their results, diffs and account changes", () => 
   assert.equal(items[6].tool.state, "Ended");
 });
 
+test("history shows commands and images the way they were sent", () => {
+  const configDir = temp();
+  const cwd = "/work/commands";
+  const sessionId = ids[0];
+  const user = (content, extra) => ({ type: "user", sessionId, message: { content }, ...extra });
+  writeSession(configDir, cwd, sessionId, [
+    user("<command-message>hello</command-message>\n<command-name>/hello</command-name>\n<command-args>Bob</command-args>"),
+    user("expanded prompt", { isMeta: true }),
+    user("<local-command-stdout>All good</local-command-stdout>"),
+    user([{ type: "text", text: "Look" }, { type: "image" }, { type: "text", text: "[Image: source: /tmp/1.png]" }]),
+  ]);
+  const { items } = historyPage(cwd, sessionId, undefined, configDir);
+  assert.deepEqual(items, [
+    { kind: "user", text: "/hello Bob", time: undefined },
+    { kind: "text", text: "All good" },
+    { kind: "user", text: "Look", time: undefined, images: 1 },
+  ]);
+});
+
 test("history pages join up without losing or repeating steps", () => {
   const configDir = temp();
   const cwd = "/work/pages";
@@ -168,12 +187,26 @@ test("webview messages are validated before the host acts", () => {
     profileId: "p",
     text: "hi",
     mode: "read",
+    images: [],
+    model: "",
+    effort: "",
   });
+  const send = (extra) => parseMessage({ type: "send", text: "", profileId: "p", mode: "read", ...extra });
+  const image = { mediaType: "image/png", data: "AAAA" };
+  assert.equal(send({ images: [image] }).images.length, 1);
+  assert.equal(send({ images: [{ ...image, mediaType: "image/svg+xml" }] }), undefined);
+  assert.equal(send({ images: [{ ...image, data: "<svg>" }] }), undefined);
+  assert.equal(send({ images: Array(11).fill(image) }), undefined);
+  assert.equal(send({ images: [image], model: "--dangerously", effort: "x y" }).model, "");
+  assert.equal(send({ images: [image], model: "claude-opus-5[1m]", effort: "high" }).model, "claude-opus-5[1m]");
   assert.deepEqual(parseMessage({ type: "decision", token: "t", allow: "yes" }), {
     type: "decision",
     token: "t",
     allow: false,
+    answers: undefined,
+    feedback: undefined,
   });
+  assert.deepEqual(parseMessage({ type: "decision", token: "t", allow: true, answers: { a: "b", c: 1 } }).answers, { a: "b" });
   assert.deepEqual(parseMessage({ type: "openFile", path: "src/a.ts", line: 4 }), { type: "openFile", path: "src/a.ts", line: 4 });
   assert.equal(parseMessage({ type: "openFile", path: "a.ts", line: -1 }).line, undefined);
   assert.equal(parseMessage({ type: "openFile", path: "\\\\server\\share\\a.ts" }), undefined);

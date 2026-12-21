@@ -13,6 +13,11 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 - Baton can be docked in the sidebar with **Open in Sidebar**. Set `baton.location` to `sidebar` to always open it there.
 - Several chats at once, each in its own tab with its own account. Tabs are named after their conversation.
 - Chats come back after VS Code restarts, with their conversation, account, permission mode and unsent message.
+- Model and effort picker, listing what the chosen account can use.
+- **Plan** permission mode. Claude proposes a plan, and you approve it or ask for changes before any work starts.
+- Claude can ask you questions, with answers to pick from or your own words.
+- Type **@** to mention project files and folders, and **/** to use Claude Code's commands and your own commands and skills.
+- Images can be pasted, dropped or attached to a message.
 - Code changes are shown as diffs with line numbers, both in the conversation and when Claude asks for permission to edit.
 - Each reply ends with a summary: steps, files changed and lines added and removed. Click a file to open it.
 - A button in the header hides the steps and shows only the final replies.

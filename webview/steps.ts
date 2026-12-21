@@ -1,8 +1,12 @@
 import type { FileDiff } from "../src/runner/tool-result";
+import type { ToolInput } from "../src/runner/cli-events";
+import { ENTER_PLAN_TOOL, PLAN_TOOL, QUESTION_TOOL } from "../src/runner/modes";
 import type { ToolUpdate } from "../src/runner/turn-events";
 import { emit } from "./bridge";
 import { diffCounts, proposedDiff, renderDiff } from "./diff";
 import { el } from "./dom";
+import { renderMarkdown } from "./markdown";
+import { readQuestions } from "./questions";
 import { state } from "./state";
 
 export interface ToolInputView {
@@ -17,6 +21,7 @@ export interface ToolInputView {
   old_string?: unknown;
   new_string?: unknown;
   replace_all?: unknown;
+  plan?: unknown;
 }
 
 const DONE = ["Completed", "Failed", "Ended"];
@@ -49,7 +54,14 @@ export function inputDiff(input: ToolInputView): FileDiff | undefined {
   return undefined;
 }
 
+const TOOL_NAMES: Record<string, string> = {
+  [QUESTION_TOOL]: "Question",
+  [PLAN_TOOL]: "Plan",
+  [ENTER_PLAN_TOOL]: "Started planning",
+};
+
 function toolName(name: string): string {
+  if (TOOL_NAMES[name]) return TOOL_NAMES[name];
   const mcp = /^mcp__(.+?)__(.+)$/.exec(name);
   return mcp ? mcp[2].replaceAll("_", " ") : name;
 }
@@ -91,6 +103,7 @@ export class ToolStep {
   private input: ToolInputView = {};
   private output = "";
   private diff: FileDiff | undefined;
+  private answers: Record<string, string> = {};
   private status = "";
 
   constructor() {
@@ -112,6 +125,7 @@ export class ToolStep {
     if (update.input) this.input = update.input as ToolInputView;
     if (update.output) this.output = update.output;
     if (update.diff) this.diff = update.diff;
+    if (update.answers) this.answers = update.answers;
     this.status = update.state;
     this.render();
   }
@@ -131,12 +145,30 @@ export class ToolStep {
     if (path) this.head.append(fileLink(path, this.diff?.hunks[0]?.start));
     else this.head.append(el("span", "about", summarize(this.input)));
     if (diff) this.head.append(diffCounts(diff.added, diff.removed));
-    if (this.status !== "Completed") this.head.append(el("small", "", this.status));
+    const declined = this.name === QUESTION_TOOL ? "Skipped" : this.name === PLAN_TOOL ? "Not approved" : "Failed";
+    if (this.status !== "Completed")
+      this.head.append(el("small", "", this.status === "Failed" ? declined : this.status));
     this.body.replaceChildren(...this.details(diff));
     this.body.hidden = !this.body.childNodes.length;
   }
 
+  private conversation(): HTMLElement[] {
+    if (this.name === QUESTION_TOOL)
+      return readQuestions(this.input as ToolInput).map(({ question }) => {
+        const row = el("div", "asked");
+        const skipped = this.status === "Failed" ? "Skipped" : "";
+        row.append(el("span", "", question), el("b", "", this.answers[question] ?? skipped));
+        return row;
+      });
+    const plan = this.name === PLAN_TOOL ? text(this.input.plan) : undefined;
+    if (!plan) return [];
+    const body = el("div", "planned markdown");
+    renderMarkdown(body, plan);
+    return [expandable(body, plan.length > LONG_TEXT || plan.split("\n").length > LONG_LINES)];
+  }
+
   private details(diff: FileDiff | undefined): HTMLElement[] {
+    if (TOOL_NAMES[this.name]) return this.conversation();
     const failed = this.status === "Failed" && this.output ? [panel("ERR", this.output)] : [];
     if (diff) {
       const count = diff.hunks.reduce((sum, hunk) => sum + hunk.lines.length, 0);

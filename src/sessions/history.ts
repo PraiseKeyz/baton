@@ -1,14 +1,14 @@
 import * as fs from "node:fs";
 import { join } from "node:path";
 import { LIMITS } from "../config";
-import { clip, resultDiff, resultText, trimInput } from "../runner/tool-result";
+import { clip, resultAnswers, resultDiff, resultText, trimInput } from "../runner/tool-result";
 import type { ToolUpdate } from "../runner/turn-events";
 import { parseJson } from "../util/json";
 import { findSession, projectFolder, type SessionOwner } from "./index";
-import { promptText, type TranscriptBlock, type TranscriptLine } from "./transcript";
+import { commandOutput, imageCount, promptText, type TranscriptBlock, type TranscriptLine } from "./transcript";
 
 export type HistoryItem =
-  | { kind: "user"; text: string; time?: number }
+  | { kind: "user"; text: string; time?: number; images?: number }
   | { kind: "text"; text: string }
   | { kind: "thinking"; text: string }
   | { kind: "tool"; tool: ToolUpdate }
@@ -88,16 +88,26 @@ class PageBuilder {
             state: block.is_error ? "Failed" : "Completed",
             output: clip(resultText(block.content), LIMITS.historyTool),
             diff: resultDiff(line.toolUseResult),
+            answers: resultAnswers(line.toolUseResult),
           });
     if (line.isMeta) return;
     if (line.isCompactSummary) {
       this.items.push({ kind: "note", text: "Claude summarized the conversation up to here" });
       return;
     }
+    const output = commandOutput(line);
+    if (output !== undefined) {
+      if (output) this.items.push({ kind: "text", text: preview(output) });
+      return;
+    }
     const text = promptText(line);
-    if (!text) return;
+    const images = imageCount(line);
+    if (!text && !images) return;
     if (text.startsWith("[Request interrupted")) this.items.push({ kind: "note", text: "Stopped" });
-    else this.items.push({ kind: "user", text: preview(text), time: Date.parse(line.timestamp ?? "") || undefined });
+    else {
+      const time = Date.parse(line.timestamp ?? "") || undefined;
+      this.items.push({ kind: "user", text: preview(text), time, ...(images ? { images } : {}) });
+    }
   }
 }
 

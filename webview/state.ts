@@ -1,6 +1,10 @@
-import type { ProfileView, SessionView } from "../src/panel/protocol";
+import type { ModelSelection, ProfileView, SessionView } from "../src/panel/protocol";
+import type { ModelChoice, SlashCommand } from "../src/runner/capabilities";
 
 export const state = {
+  models: [] as ModelChoice[],
+  commands: [] as SlashCommand[],
+  selection: { model: "", effort: "" } as ModelSelection,
   sessions: [] as SessionView[],
   profiles: [] as ProfileView[],
   activeProfile: "",

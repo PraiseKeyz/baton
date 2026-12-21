@@ -42,6 +42,10 @@ The two parts talk only through typed messages. Baton has no runtime dependencie
 | `src/sessions/ownership.ts` | Decides whether a conversation belongs to a different account. |
 | `src/runner/modes.ts`, `args.ts` | Permission modes and the CLI arguments for each mode. |
 | `src/runner/claude-process.ts` | Wraps one CLI process. It parses stream-json events, answers permission requests, and handles interrupt, exit and errors. |
+| `src/runner/capabilities.ts` | Asks the CLI which models, effort levels and slash commands an account has, without saving a conversation or running hooks. |
+| `src/runner/plan-file.ts` | Recognises Claude's own plan file, which plan mode may save without asking. |
+| `src/panel/file-search.ts`, `rank-files.ts` | Lists project files (Git's list, or VS Code's search) and ranks them for `@` mentions. |
+| `src/panel/image.ts`, `model-store.ts` | Image types and limits, and the last model and effort you used. |
 | `src/panel/protocol.ts` | The message types between the webview and the extension. |
 | `src/panel/parse-message.ts` | Checks every message from the webview before the extension acts on it. |
 | `src/panel/consent.ts` | The consent prompt and the remembered answers. |
@@ -56,7 +60,7 @@ The two parts talk only through typed messages. Baton has no runtime dependencie
 
 1. The webview sends `send` with the conversation ID (empty for a new one), the account ID, the text and the permission mode.
 2. `parse-message.ts` checks the message shape and the mode.
-3. `ChatPanel.send` decides whether the running process can be reused. Each process belongs to one account, one conversation and one permission mode.
+3. `ChatPanel.send` decides whether the running process can be reused. Each process belongs to one account, one conversation, one permission mode, one model and one effort level.
 4. If a new process is needed, the panel does this:
    - Stops any old process.
    - Re-reads the account's sign-in status, and stops if the account behind the profile changed.
@@ -75,7 +79,9 @@ Baton starts the CLI with `--permission-prompt-tool=stdio`, so Claude Code asks 
 - Shows the rest to you and answers with your decision.
 - Removes a request from the screen if Claude Code cancels it.
 
-In **Always ask** mode Baton also adds `permissions.ask` for Edit, Write and Bash, so saved rules can't approve those silently.
+Claude's questions and plans arrive as permission requests too. Baton shows them as a form and a plan to approve, and sends your answers or feedback back with the decision. In **Plan** mode, Claude first saves its plan as a Markdown file in the profile's `plans` folder. Baton allows that one kind of file without asking.
+
+In **Always ask** and **Plan** modes Baton also adds `permissions.ask` for Edit, Write and Bash, so saved rules can't approve those silently.
 
 ## Stopping and errors
 

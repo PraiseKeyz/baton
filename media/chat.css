@@ -444,6 +444,7 @@ footer {
   position: relative;
 }
 .box {
+  position: relative;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -568,8 +569,199 @@ textarea {
   margin: 6px 2px;
 }
 .foot {
-  padding: 8px 6px 0;
-  justify-content: space-between;
+  padding: 5px 0 0 6px;
+  gap: 10px;
+}
+.model {
+  margin-left: auto;
+}
+.model .menu {
+  left: auto;
+  right: 0;
+}
+.quiet {
+  min-width: 0;
+  max-width: 220px;
+  padding: 3px 6px;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.quiet svg {
+  width: 12px;
+  height: 12px;
+}
+.menu-title {
+  display: block;
+  padding: 5px 8px;
+}
+.menu button small {
+  white-space: normal;
+}
+.efforts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px 6px 6px;
+}
+.menu button.effort {
+  width: auto;
+  padding: 4px 9px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.menu button.effort[aria-checked="true"] {
+  color: var(--text);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+#suggest {
+  right: 0;
+  max-width: none;
+  max-height: 260px;
+}
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.option svg {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.option .name {
+  flex: 0 1 auto;
+  max-width: 65%;
+}
+.option small {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.option:hover,
+.option[aria-selected="true"] {
+  background: var(--hover);
+}
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 2px 4px 8px;
+}
+.prompt .thumbs {
+  justify-content: flex-end;
+  padding: 0 0 6px;
+}
+.thumb {
+  position: relative;
+  display: inline-flex;
+}
+.thumb img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.prompt .thumb img {
+  width: auto;
+  height: auto;
+  max-width: min(220px, 100%);
+  max-height: 160px;
+}
+.thumb .remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--raised);
+  font-size: 12px;
+  line-height: 1;
+}
+body.dropping .box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+#review.roomy {
+  max-height: 62vh;
+  padding-bottom: 0;
+  border-color: var(--accent-line);
+}
+#review.roomy .end {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 13px;
+  background: var(--raised);
+}
+.plan {
+  max-height: 34vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--side);
+}
+.feedback,
+.question .own {
+  width: 100%;
+  min-height: 0;
+  margin-top: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--raised-2);
+  font-size: 13px;
+}
+.question {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.question legend {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 6px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.choice:hover {
+  background: var(--hover);
+}
+.choice:has(:checked) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.choice input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+.choice .grow {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
 }
 .banner {
   display: flex;
@@ -758,6 +950,22 @@ article.error {
   border-radius: 8px;
   overflow: hidden;
   background: var(--side);
+}
+.asked {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 11px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.asked + .asked {
+  border-top: 1px solid var(--line);
+}
+.asked span {
+  color: var(--muted);
+}
+.planned {
+  padding: 8px 12px;
 }
 .io {
   display: grid;
@@ -1162,6 +1370,11 @@ body.closed #open {
     right: 8px;
     min-width: 0;
     max-width: none;
+  }
+}
+@media (max-width: 480px) {
+  #identity {
+    display: none;
   }
 }
 @media (max-width: 360px) {

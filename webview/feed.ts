@@ -42,10 +42,15 @@ function noteNode(text: string): HTMLElement {
   return el("div", "note", text);
 }
 
-function promptNode(text: string, time?: number): HTMLElement {
+function promptNode(text: string, time?: number, images: HTMLElement[] = []): HTMLElement {
   const wrap = el("div", "prompt");
   const article = el("article", "user", text);
-  wrap.append(article);
+  if (images.length) {
+    const strip = el("div", "thumbs");
+    strip.append(...images);
+    wrap.append(strip);
+  }
+  if (text) wrap.append(article);
   if (text.length > LONG_PROMPT) {
     article.classList.add("long");
     const more = el("button", "more", "Show more");
@@ -83,8 +88,8 @@ export function note(text: string): void {
   scroll();
 }
 
-export function prompt(text: string): void {
-  add(promptNode(text, Date.now()));
+export function prompt(text: string, images: HTMLElement[]): void {
+  add(promptNode(text, Date.now(), images));
 }
 
 export function failure(text: string): void {
@@ -171,7 +176,9 @@ function build(items: FeedItem[]): HTMLElement[] {
     else if (item.kind === "tool") open().tool(item.tool);
     else {
       close();
-      nodes.push(item.kind === "user" ? promptNode(item.text, item.time) : noteNode(item.text));
+      const { images = 0 } = item.kind === "user" ? item : {};
+      const badge = images ? [el("span", "badge", `${images} image${images === 1 ? "" : "s"}`)] : [];
+      nodes.push(item.kind === "user" ? promptNode(item.text, item.time, badge) : noteNode(item.text));
     }
   }
   close();

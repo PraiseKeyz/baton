@@ -62,11 +62,19 @@ export const LIMITS = {
   snippet: 20_000,
   lockWaitMs: 2_000,
   viewWaitMs: 3_000,
+  commandDescription: 240,
+  imageFileBytes: 20 * 1024 * 1024,
+  reply: 8_000,
+  fileList: 20_000,
+  fileListBytes: 64 * 1024 * 1024,
+  fileListAgeMs: 10_000,
+  fileMatches: 30,
 };
 
 export const STATE_KEYS = {
   profiles: "baton.profiles.v1",
   lastProfile: "baton.lastProfile",
+  lastModel: "baton.lastModel",
   consentPrefix: "baton.consent.",
 };
 
