@@ -6,56 +6,62 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #1c1d21;
-  --side: #16171a;
-  --raised: #25262b;
-  --raised-2: #2d2e34;
-  --hover: #ffffff0d;
-  --line: #33343b;
-  --line-strong: #494b54;
-  --text: #f1f1f4;
-  --text-2: #c3c4cc;
-  --muted: #8d8f99;
-  --accent: #8b7cf6;
-  --accent-hover: #9d90f8;
-  --accent-ink: #ffffff;
-  --accent-soft: #8b7cf61f;
-  --accent-line: #8b7cf666;
-  --user-bubble: #2a2b31;
-  --danger: #f2877a;
-  --danger-soft: #f2877a1f;
-  --ok: #6fcf97;
-  --warn: #f0b24a;
-  --warn-soft: #f0b24a1a;
-  --shadow: 0 8px 30px #0000004d;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Ubuntu, "Noto Sans", sans-serif;
+  --bg: var(--vscode-editor-background, #1f1f1f);
+  --side: var(--vscode-sideBar-background, #181818);
+  --raised: var(--vscode-editorWidget-background, #202020);
+  --raised-2: var(--vscode-input-background, #313131);
+  --hover: var(--vscode-list-hoverBackground, #2a2d2e);
+  --line: var(--vscode-widget-border, var(--vscode-panel-border, #2b2b2b));
+  --line-strong: var(--vscode-input-border, #3c3c3c);
+  --text: var(--vscode-foreground, #cccccc);
+  --text-2: var(--vscode-foreground, #cccccc);
+  --muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --accent: #8a9bb4;
+  --accent-hover: #9cabc0;
+  --accent-ink: #14171c;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --user-bubble: var(--vscode-input-background, #313131);
+  --danger: var(--vscode-errorForeground, #f85149);
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  --ok: var(--vscode-testing-iconPassed, #73c991);
+  --warn: var(--vscode-editorWarning-foreground, #cca700);
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+  --focus: var(--vscode-focusBorder, #0078d4);
+  --shadow: 0 8px 24px var(--vscode-widget-shadow, #0000005c);
+  --sans: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Ubuntu, "Noto Sans", sans-serif);
   --display: var(--sans);
   --reading: var(--sans);
   --mono: var(--vscode-editor-font-family, ui-monospace, "SF Mono", Menlo, monospace);
 }
 body.vscode-light {
   color-scheme: light;
-  --bg: #fafafc;
-  --side: #f1f1f5;
-  --raised: #ffffff;
-  --raised-2: #f5f5f8;
-  --hover: #1c1d210d;
-  --line: #e2e2ea;
-  --line-strong: #c9c9d4;
-  --text: #1c1d21;
-  --text-2: #3a3b44;
-  --muted: #6c6e7a;
-  --accent: #5b4bdb;
-  --accent-hover: #4b3bc8;
-  --accent-soft: #5b4bdb14;
-  --accent-line: #5b4bdb59;
-  --user-bubble: #ededf3;
-  --danger: #c2412f;
-  --danger-soft: #c2412f14;
-  --ok: #1f8a4c;
-  --warn: #9a6200;
-  --warn-soft: #f0b24a26;
-  --shadow: 0 8px 30px #1c1d2114;
+  --bg: var(--vscode-editor-background, #ffffff);
+  --side: var(--vscode-sideBar-background, #f8f8f8);
+  --raised: var(--vscode-editorWidget-background, #f8f8f8);
+  --raised-2: var(--vscode-input-background, #ffffff);
+  --hover: var(--vscode-list-hoverBackground, #f2f2f2);
+  --line: var(--vscode-widget-border, var(--vscode-panel-border, #e5e5e5));
+  --line-strong: var(--vscode-input-border, #cecece);
+  --text: var(--vscode-foreground, #3b3b3b);
+  --text-2: var(--vscode-foreground, #3b3b3b);
+  --muted: var(--vscode-descriptionForeground, #717171);
+  --accent: #4f5f78;
+  --accent-hover: #435269;
+  --accent-ink: #ffffff;
+  --user-bubble: var(--vscode-input-background, #f2f2f2);
+  --danger: var(--vscode-errorForeground, #c72e0f);
+  --ok: var(--vscode-testing-iconPassed, #388a34);
+  --warn: var(--vscode-editorWarning-foreground, #bf8803);
+  --focus: var(--vscode-focusBorder, #005fb8);
+  --shadow: 0 8px 24px var(--vscode-widget-shadow, #00000029);
+}
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+  --line: var(--vscode-contrastBorder, #6fc3df);
+  --line-strong: var(--vscode-contrastBorder, #6fc3df);
+  --accent-soft: transparent;
+  --shadow: none;
 }
 body {
   margin: 0;
@@ -104,7 +110,7 @@ button.icon:hover {
   color: var(--text);
 }
 :focus-visible {
-  outline: 2px solid var(--accent-line);
+  outline: 1px solid var(--focus);
   outline-offset: 1px;
 }
 svg {
