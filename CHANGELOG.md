@@ -4,6 +4,8 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 
 - Baton button in the editor title bar. It opens the chat beside your file.
