@@ -84,9 +84,8 @@ export function initComposer(onNew: () => void): void {
       onNew();
     }
   });
-  document.querySelectorAll<HTMLButtonElement>("[data-fill]").forEach((b) =>
-    b.addEventListener("click", () => fill(b.dataset.fill ?? "")),
-  );
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-fill]"))
+    b.addEventListener("click", () => fill(b.dataset.fill ?? ""));
   modeNote();
   resize();
 }

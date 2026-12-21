@@ -116,7 +116,7 @@ function closeMenu(): void {
   $("who").setAttribute("aria-expanded", "false");
 }
 
-function openDialog(): void {
+export function openDialog(): void {
   renderDialog();
   ($("accounts") as HTMLDialogElement).showModal();
 }

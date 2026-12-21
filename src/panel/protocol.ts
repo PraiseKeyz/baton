@@ -55,4 +55,5 @@ export type ToWebview =
   | { kind: "permission"; request: PermissionRequest }
   | { kind: "dismiss"; token: string }
   | { kind: "error"; message: string; limitReached?: boolean; turnFailed?: boolean }
-  | { kind: "notice"; text: string };
+  | { kind: "notice"; text: string }
+  | { kind: "showAccounts" };

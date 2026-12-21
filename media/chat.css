@@ -6,55 +6,56 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #262624;
-  --side: #1f1e1d;
-  --raised: #30302e;
-  --raised-2: #393936;
-  --hover: #faf9f50d;
-  --line: #3d3d3a;
-  --line-strong: #55544f;
-  --text: #faf9f5;
-  --text-2: #c9c7be;
-  --muted: #9c9a92;
-  --accent: #d97757;
-  --accent-hover: #e48a6b;
+  --bg: #1c1d21;
+  --side: #16171a;
+  --raised: #25262b;
+  --raised-2: #2d2e34;
+  --hover: #ffffff0d;
+  --line: #33343b;
+  --line-strong: #494b54;
+  --text: #f1f1f4;
+  --text-2: #c3c4cc;
+  --muted: #8d8f99;
+  --accent: #8b7cf6;
+  --accent-hover: #9d90f8;
   --accent-ink: #ffffff;
-  --accent-soft: #d977571f;
-  --accent-line: #d9775766;
-  --user-bubble: #141413;
-  --danger: #e5826f;
-  --danger-soft: #e5826f1f;
-  --ok: #8fbf8a;
-  --warn: #e3b165;
-  --warn-soft: #e3b1651a;
+  --accent-soft: #8b7cf61f;
+  --accent-line: #8b7cf666;
+  --user-bubble: #2a2b31;
+  --danger: #f2877a;
+  --danger-soft: #f2877a1f;
+  --ok: #6fcf97;
+  --warn: #f0b24a;
+  --warn-soft: #f0b24a1a;
   --shadow: 0 8px 30px #0000004d;
-  --serif: "Tiempos Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Ubuntu, "Noto Sans", sans-serif;
+  --display: var(--sans);
+  --reading: var(--sans);
   --mono: var(--vscode-editor-font-family, ui-monospace, "SF Mono", Menlo, monospace);
 }
 body.vscode-light {
   color-scheme: light;
-  --bg: #faf9f5;
-  --side: #f0eee6;
+  --bg: #fafafc;
+  --side: #f1f1f5;
   --raised: #ffffff;
-  --raised-2: #f5f4ee;
-  --hover: #1f1e1d0d;
-  --line: #e3e0d5;
-  --line-strong: #cfcbbd;
-  --text: #1f1e1d;
-  --text-2: #3d3d3a;
-  --muted: #74726b;
-  --accent: #c96442;
-  --accent-hover: #b4553a;
-  --accent-soft: #c964421a;
-  --accent-line: #c9644266;
-  --user-bubble: #f0eee6;
-  --danger: #b9482f;
-  --danger-soft: #b9482f14;
-  --ok: #4e8a4a;
-  --warn: #9a6a12;
-  --warn-soft: #e3b16526;
-  --shadow: 0 8px 30px #3d3a2a1f;
+  --raised-2: #f5f5f8;
+  --hover: #1c1d210d;
+  --line: #e2e2ea;
+  --line-strong: #c9c9d4;
+  --text: #1c1d21;
+  --text-2: #3a3b44;
+  --muted: #6c6e7a;
+  --accent: #5b4bdb;
+  --accent-hover: #4b3bc8;
+  --accent-soft: #5b4bdb14;
+  --accent-line: #5b4bdb59;
+  --user-bubble: #ededf3;
+  --danger: #c2412f;
+  --danger-soft: #c2412f14;
+  --ok: #1f8a4c;
+  --warn: #9a6200;
+  --warn-soft: #f0b24a26;
+  --shadow: 0 8px 30px #1c1d2114;
 }
 body {
   margin: 0;
@@ -184,8 +185,8 @@ aside {
 }
 .brand {
   height: 62px;
-  font: 500 21px/1 var(--serif);
-  letter-spacing: -0.3px;
+  font: 700 19px/1 var(--display);
+  letter-spacing: -0.5px;
   padding: 0 4px;
   flex: none;
 }
@@ -391,12 +392,12 @@ header {
   height: 42px;
 }
 h1 {
-  font: 400 clamp(24px, 3.3vw, 36px) / 1.2 var(--serif);
-  letter-spacing: -0.6px;
+  font: 650 clamp(22px, 3.1vw, 32px) / 1.2 var(--display);
+  letter-spacing: -0.9px;
   margin: 0 0 8px;
 }
 h3 {
-  font: 500 18px var(--serif);
+  font: 650 16px var(--display);
   margin: 0;
 }
 .cards {
@@ -606,7 +607,7 @@ article.error {
 }
 .markdown {
   white-space: normal;
-  font: 15.5px/1.7 var(--serif);
+  font: 14px/1.7 var(--reading);
   color: var(--text);
 }
 .markdown :is(p, ul, ol, pre, blockquote, table) {
@@ -616,7 +617,7 @@ article.error {
   padding-left: 24px;
 }
 .markdown :is(h1, h2, h3) {
-  font: 600 1.12em/1.4 var(--serif);
+  font: 650 1.1em/1.4 var(--display);
   margin: 18px 0 6px;
 }
 .markdown h1 {

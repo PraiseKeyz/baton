@@ -70,6 +70,10 @@ export class ChatPanel {
     this.panel.reveal();
   }
 
+  showAccounts(): void {
+    this.post({ kind: "showAccounts" });
+  }
+
   onDidDispose(listener: () => void): void {
     this.panel.onDidDispose(listener);
   }
@@ -186,7 +190,7 @@ export class ChatPanel {
         return;
       case "removeProfile":
         if (await accounts.remove(message.profileId)) {
-          if (this.live && this.live.key.startsWith(`${message.profileId}|`)) this.stopLive();
+          if (this.live?.key.startsWith(`${message.profileId}|`)) this.stopLive();
           if (this.profileId === message.profileId) this.profileId = DEFAULT_PROFILE_ID;
           this.pickUsableProfile();
           this.postProfiles();

@@ -2,9 +2,16 @@ src/**
 webview/**
 tests/**
 scripts/**
+docs/**
+.github/**
+.vscode/**
 node_modules/**
 .git/**
+.gitignore
 tsconfig*.json
+biome.json
 package-lock.json
+CONTRIBUTING.md
+SECURITY.md
 media/icon-large.svg
 *.vsix

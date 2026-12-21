@@ -1,16 +1,40 @@
 {
-  "name": "relay-claude",
-  "displayName": "Relay for Claude Code",
+  "name": "relay-accounts",
+  "displayName": "Relay: Multi-Account Chat (Powered by Claude)",
   "version": "1.0.0",
-  "publisher": "local-praise",
-  "description": "Chat with Claude Code using several Claude accounts, each signed in at once, and carry a conversation from one account to another.",
-  "license": "UNLICENSED",
+  "publisher": "praisekeyz",
+  "description": "Chat with Claude in VS Code using several Claude accounts, each signed in at once, and carry a conversation from one account to another.",
+  "license": "MIT",
+  "author": "PraiseKeyz",
+  "homepage": "https://github.com/PraiseKeyz/relay-accounts#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PraiseKeyz/relay-accounts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PraiseKeyz/relay-accounts/issues"
+  },
+  "keywords": [
+    "claude",
+    "ai",
+    "chat",
+    "multi-account",
+    "accounts",
+    "assistant"
+  ],
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.100.0",
+    "node": ">=20"
   },
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1C1D21",
+    "theme": "dark"
+  },
   "categories": [
+    "AI",
+    "Chat",
     "Other"
   ],
   "extensionKind": [
@@ -18,49 +42,64 @@
   ],
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": false
-    }
+      "supported": false,
+      "description": "Relay lets Claude read files, run commands and edit code in the workspace, so it only runs in trusted folders."
+    },
+    "virtualWorkspaces": false
   },
   "contributes": {
     "commands": [
       {
-        "command": "relay.open",
-        "title": "Open Claude Chat",
+        "command": "relayAccounts.open",
+        "title": "Open Chat",
+        "category": "Relay",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "relayAccounts.manageAccounts",
+        "title": "Manage Accounts",
         "category": "Relay"
       },
       {
-        "command": "relay.openTerminal",
+        "command": "relayAccounts.addAccount",
+        "title": "Add Account",
+        "category": "Relay"
+      },
+      {
+        "command": "relayAccounts.openTerminal",
         "title": "Open Claude Terminal as Account…",
-        "category": "Relay"
-      },
-      {
-        "command": "relay.addAccount",
-        "title": "Add Claude Account",
         "category": "Relay"
       }
     ],
     "configuration": {
       "title": "Relay",
       "properties": {
-        "relay.cliPath": {
+        "relayAccounts.cliPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Absolute path to the `claude` executable. Leave empty to use the newest installed Claude Code that supports `--allow-account-switch`."
+          "scope": "machine",
+          "markdownDescription": "Absolute path to the Claude Code CLI (`claude`, or `claude.exe` on Windows). Leave empty to use the newest installed copy that supports `--allow-account-switch`."
         }
       }
     }
   },
   "scripts": {
     "build:host": "tsc -p .",
-    "build:webview": "esbuild webview/main.ts --bundle --format=iife --target=es2022 --outfile=media/chat.js",
+    "build:webview": "esbuild webview/main.ts --bundle --format=iife --target=es2022 --minify --outfile=media/chat.js",
     "build": "npm run build:host && npm run build:webview",
     "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.webview.json",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "test": "npm run build && node --test tests/unit/",
     "test:chat": "npm run build:webview && node tests/chat.cjs",
     "test:cli": "npm run build:host && node tests/loopback.cjs",
-    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --allow-missing-repository --out relay.vsix"
+    "icon": "node scripts/render-icon.cjs",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "package": "npm run check && vsce package --no-dependencies --out relay-accounts.vsix",
+    "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@types/node": "^22",
     "@types/vscode": "1.100.0",
     "@vscode/vsce": "^4.1.1",

@@ -1,5 +1,5 @@
 import type { ToWebview } from "../src/panel/protocol";
-import { hideLimit, initAccounts, renderAccounts, showLimit } from "./accounts";
+import { hideLimit, initAccounts, openDialog, renderAccounts, showLimit } from "./accounts";
 import { emit, preview } from "./bridge";
 import {
   focusDraft,
@@ -27,7 +27,7 @@ let replyBy = "";
 
 function idleStatus(): string {
   if (preview) return "Design preview";
-  return state.model || "Claude Code";
+  return state.model || "Powered by Claude";
 }
 
 function select(id: string): void {
@@ -96,10 +96,11 @@ function update(m: ToWebview): void {
     case "init":
       state.folder = m.folder;
       $("folder").textContent = m.folder;
-      if (m.cliVersion) $("folder").title = `Claude Code ${m.cliVersion}`;
+      if (m.cliVersion) $("folder").title = `Claude CLI ${m.cliVersion}`;
       return;
     case "busy":
-      return setBusy(m.busy);
+      setBusy(m.busy);
+      return;
     case "profiles":
       state.profiles = m.profiles;
       state.activeProfile = m.activeId;
@@ -112,9 +113,11 @@ function update(m: ToWebview): void {
       renderAccounts();
       return;
     case "history":
-      return showHistory(m);
+      showHistory(m);
+      return;
     case "file":
-      return insertFile(m.path);
+      insertFile(m.path);
+      return;
     case "turnStart":
       modeNote();
       hideLimit();
@@ -140,15 +143,20 @@ function update(m: ToWebview): void {
         modeNote(`Auto requested · Claude reports ${m.mode}.`);
       return;
     case "activity":
-      return setStatus(m.text);
+      setStatus(m.text);
+      return;
     case "delta":
-      return delta(m.block, m.text, replyBy);
+      delta(m.block, m.text, replyBy);
+      return;
     case "tool":
-      return tool(m.tool);
+      tool(m.tool);
+      return;
     case "permission":
-      return addRequest(m.request);
+      addRequest(m.request);
+      return;
     case "dismiss":
-      return dismissRequest(m.token);
+      dismissRequest(m.token);
+      return;
     case "turnEnd":
       finishTurn();
       state.sessionId = m.sessionId;
@@ -158,12 +166,16 @@ function update(m: ToWebview): void {
       renderAccounts();
       return;
     case "notice":
-      return note(m.text);
+      note(m.text);
+      return;
+    case "showAccounts":
+      openDialog();
+      return;
     case "error":
       if (m.turnFailed && state.submitted) {
         finishTurn();
         restoreDraft(state.lastPrompt);
-      } else if (m.turnFailed) restoreDraft($<HTMLTextAreaElement>("draft").value);
+      }
       line("error", m.message);
       if (m.limitReached) {
         showLimit(m.message);
@@ -174,6 +186,7 @@ function update(m: ToWebview): void {
 }
 
 hydrateIcons();
+$("newShortcut").textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌥ N" : "Alt+N";
 initFeed();
 initAccounts();
 initSidebar(select);
