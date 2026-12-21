@@ -10,13 +10,13 @@
 ## Setup
 
 ```sh
-git clone https://github.com/PraiseKeyz/relay-accounts.git
-cd relay-accounts
+git clone https://github.com/PraiseKeyz/baton.git
+cd baton
 npm ci
 npm run build
 ```
 
-Press **F5** in VS Code to start an Extension Development Host with Relay loaded.
+Press **F5** in VS Code to start an Extension Development Host with Baton loaded.
 
 ## Scripts
 
@@ -26,11 +26,11 @@ Press **F5** in VS Code to start an Extension Development Host with Relay loaded
 | `npm run typecheck` | Type-checks the extension and the webview without writing files. |
 | `npm run lint` | Runs Biome's linter. |
 | `npm test` | Builds, then runs the unit tests in `tests/unit/`. |
-| `npm run test:chat` | Drives the panel in Chrome at desktop and phone widths, in both themes. Set `RELAY_SCREENSHOTS` to a folder to save screenshots. |
-| `npm run test:cli` | Runs a real Claude CLI against a fake API on your machine. Set `RELAY_TEST_CLI` to the CLI's full path. |
+| `npm run test:chat` | Drives the panel in Chrome at desktop and phone widths, in both themes. Set `BATON_SCREENSHOTS` to a folder to save screenshots. |
+| `npm run test:cli` | Runs a real Claude CLI against a fake API on your machine. Set `BATON_TEST_CLI` to the CLI's full path. |
 | `npm run icon` | Renders `media/icon.png` from `media/icon-large.svg`. |
 | `npm run check` | Runs lint, typecheck and the unit tests. |
-| `npm run package` | Runs `check`, then builds `relay-accounts.vsix`. |
+| `npm run package` | Runs `check`, then builds `baton.vsix`. |
 
 ## Tests
 
@@ -56,7 +56,7 @@ Press **F5** in VS Code to start an Extension Development Host with Relay loaded
 4. The second profile resumes the same conversation with `--allow-account-switch`.
 
 ```sh
-RELAY_TEST_CLI="$HOME/.vscode/extensions/anthropic.claude-code-<version>-<platform>/resources/native-binary/claude" npm run test:cli
+BATON_TEST_CLI="$HOME/.vscode/extensions/anthropic.claude-code-<version>-<platform>/resources/native-binary/claude" npm run test:cli
 ```
 
 ## Code conventions

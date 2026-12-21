@@ -1,21 +1,22 @@
-# Relay: Multi-Account Chat (Powered by Claude)
+# Baton: Multi-Account Chat (Powered by Claude)
 
-Relay is a chat panel for VS Code that runs Claude with more than one Claude account. Every account stays signed in at the same time. You choose which account answers each message, and you can carry a conversation from one account to another.
+Baton is a chat panel for VS Code that runs Claude with more than one Claude account. Every account stays signed in at the same time. You choose which account answers each message, and you can carry a conversation from one account to another.
 
-![Relay chat panel in the dark theme](docs/images/chat-dark.png)
+![Baton chat panel in the dark theme](docs/images/chat-dark.png)
 
-> Relay is an independent project. It is not made, endorsed or supported by Anthropic. "Claude" is a trademark of Anthropic, PBC.
+> Baton is an independent project. It is not made, endorsed or supported by Anthropic. "Claude" is a trademark of Anthropic, PBC.
 
-## Why Relay
+## Why Baton
 
 The Claude Code CLI keeps one sign-in at a time. Changing accounts means signing out and back in, and that switches the account for every tool that uses the CLI. A conversation started with one account is also refused by another account unless you approve the move.
 
-Relay solves both:
+Baton solves both:
 
 - **Separate sign-ins.** Each account gets its own profile folder, so signing in to one never signs you out of another.
 - **Shared work.** Conversations, settings, skills, agents and plugins are shared by every account.
-- **Consent before moving a conversation.** Relay asks once before another account continues a conversation, then remembers your answer.
-- **Manual choice only.** When an account reaches its usage limit, Relay tells you and offers your other accounts. It never switches account by itself.
+- **Consent before moving a conversation.** Baton asks once before another account continues a conversation, then remembers your answer.
+- **Looks like the rest of your editor.** The panel uses your VS Code theme's colours and font, including high-contrast themes.
+- **Manual choice only.** When an account reaches its usage limit, Baton tells you and offers your other accounts. It never switches account by itself.
 
 ## Requirements
 
@@ -26,16 +27,16 @@ Relay solves both:
 
 ## Getting started
 
-1. Install Relay from the Marketplace, or from a `.vsix` file with **Extensions: Install from VSIX…**.
+1. Install Baton from the Marketplace, or from a `.vsix` file with **Extensions: Install from VSIX…**.
 2. Open a project folder and trust it when VS Code asks.
-3. Click **Relay** in the status bar, or run **Relay: Open Chat** from the Command Palette.
+3. Click **Baton** in the status bar, or run **Baton: Open Chat** from the Command Palette.
 4. Click the account button next to the permission menu, then **Add account**. Give the account a name, such as Work or Personal.
-5. A terminal opens and starts the Claude sign-in. Finish signing in in your browser. Relay refreshes when that terminal closes.
+5. A terminal opens and starts the Claude sign-in. Finish signing in in your browser. Baton refreshes when that terminal closes.
 6. Type a message and press **Enter**.
 
 The **Default** account is the sign-in Claude Code already uses on your computer. You can use it as it is, or add separate accounts next to it.
 
-## Using Relay
+## Using Baton
 
 ### Choose an account
 
@@ -45,11 +46,11 @@ The account button in the message box chooses the account for the next message. 
 
 Open the conversation from the sidebar and choose a different account. A note above the message box tells you which account started the conversation and which one will continue it.
 
-The first time you send a message, Relay asks for your consent. The earlier messages in the conversation are sent to the new account, and that account's organization admins may be able to see them. Relay remembers your answer for that conversation and account.
+The first time you send a message, Baton asks for your consent. The earlier messages in the conversation are sent to the new account, and that account's organization admins may be able to see them. Baton remembers your answer for that conversation and account.
 
 ### When an account reaches its usage limit
 
-Relay shows a notice that names the account and offers a **Continue as …** button for each of your other signed-in accounts. Your message goes back in the message box, so you can send it again after you choose.
+Baton shows a notice that names the account and offers a **Continue as …** button for each of your other signed-in accounts. Your message goes back in the message box, so you can send it again after you choose.
 
 ![Usage limit notice offering another account](docs/images/limit-dark.png)
 
@@ -95,20 +96,20 @@ Removing an account signs it out and deletes its profile folder. Conversations s
 
 | Command | What it does |
 | --- | --- |
-| Relay: Open Chat | Opens the chat panel for the current folder. |
-| Relay: Manage Accounts | Opens the chat panel at the accounts dialog. |
-| Relay: Add Account | Adds an account and starts its sign-in. |
-| Relay: Open Claude Terminal as Account… | Opens the Claude CLI in a terminal as the account you pick. |
+| Baton: Open Chat | Opens the chat panel for the current folder. |
+| Baton: Manage Accounts | Opens the chat panel at the accounts dialog. |
+| Baton: Add Account | Adds an account and starts its sign-in. |
+| Baton: Open Claude Terminal as Account… | Opens the Claude CLI in a terminal as the account you pick. |
 
 ## Settings
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `relayAccounts.cliPath` | empty | Full path to the Claude CLI. When empty, Relay uses the newest installed copy that supports `--allow-account-switch`. |
+| `baton.cliPath` | empty | Full path to the Claude CLI. When empty, Baton uses the newest installed copy that supports `--allow-account-switch`. |
 
 ## Privacy
 
-Relay has no servers and collects no telemetry. Your messages go from the Claude Code CLI to Anthropic, exactly as they do when you use the CLI yourself. Relay never reads, copies or stores your sign-in tokens. Read [the privacy notice](docs/privacy.md) for the details.
+Baton has no servers and collects no telemetry. Your messages go from the Claude Code CLI to Anthropic, exactly as they do when you use the CLI yourself. Baton never reads, copies or stores your sign-in tokens. Read [the privacy notice](docs/privacy.md) for the details.
 
 ## Learn more
 

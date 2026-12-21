@@ -1,11 +1,11 @@
 # Architecture
 
-Relay is made of two parts:
+Baton is made of two parts:
 
 - **The extension host**, written in TypeScript and compiled to `dist/`. It runs inside VS Code's extension process.
 - **The webview**, written in TypeScript and bundled by esbuild into `media/chat.js`. It draws the chat panel.
 
-The two parts talk only through typed messages. Relay has no runtime dependencies other than VS Code and the Claude Code CLI.
+The two parts talk only through typed messages. Baton has no runtime dependencies other than VS Code and the Claude Code CLI.
 
 ```
  ┌──────────────────────────┐        typed messages        ┌──────────────────────────┐
@@ -19,7 +19,7 @@ The two parts talk only through typed messages. Relay has no runtime dependencie
                profiles, sign-in       transcripts, owners     long-running CLI       workspace state
                          │                       │                       │
                          ▼                       ▼                       ▼
-            ~/.relay-accounts/profiles   ~/.claude/projects    claude -p --input-format stream-json
+            ~/.baton-accounts/profiles   ~/.claude/projects    claude -p --input-format stream-json
 ```
 
 ## Source layout
@@ -65,14 +65,14 @@ The two parts talk only through typed messages. Relay has no runtime dependencie
 
 ## Permissions
 
-Relay starts the CLI with `--permission-prompt-tool=stdio`, so Claude Code asks Relay before using a tool. Relay then does the following:
+Baton starts the CLI with `--permission-prompt-tool=stdio`, so Claude Code asks Baton before using a tool. Baton then does the following:
 
 - Gives each request a single-use random token, so a reply can't be replayed.
 - Denies tools outside the chosen mode, background commands, and shell commands that contain control or bidirectional characters, without asking.
 - Shows the rest to you and answers with your decision.
 - Removes a request from the screen if Claude Code cancels it.
 
-In **Always ask** mode Relay also adds `permissions.ask` for Edit, Write and Bash, so saved rules can't approve those silently.
+In **Always ask** mode Baton also adds `permissions.ask` for Edit, Write and Bash, so saved rules can't approve those silently.
 
 ## Stopping and errors
 
@@ -80,9 +80,17 @@ In **Always ask** mode Relay also adds `permissions.ask` for Edit, Write and Bas
 - If the process exits on its own, the current message fails with the last lines of its error output, and the next message starts a new process.
 - A result that matches the usage-limit pattern makes the webview show the limit notice.
 
+## Theme
+
+`media/chat.css` gets its surfaces, text, borders, focus ring, error, warning and success colours, and fonts from VS Code's theme variables (`--vscode-editor-background`, `--vscode-foreground`, `--vscode-focusBorder` and others). Each variable has a fallback taken from VS Code's Dark Modern or Light Modern theme, which the browser UI test and the design preview use.
+
+`body.vscode-high-contrast` and `body.vscode-high-contrast-light` switch borders to `--vscode-contrastBorder` and turn off shadows.
+
+Baton's own colour is Slate: `#8a9bb4` in dark themes and `#4f5f78` in light themes. It is used only for the logo, primary buttons, the selected conversation and account chips. It is not Anthropic's clay colour, so Baton doesn't look like an Anthropic product.
+
 ## Webview security
 
-- The panel's Content Security Policy only allows Relay's own styles and its two script files, identified by a fresh nonce.
+- The panel's Content Security Policy only allows Baton's own styles and its two script files, identified by a fresh nonce.
 - Markdown is rendered with HTML, links and images turned off.
 - Tool output and conversation history are cut to size before they are sent to the panel.
-- Relay only runs in trusted, local workspaces.
+- Baton only runs in trusted, local workspaces.

@@ -6,11 +6,11 @@ Only the latest release gets security fixes.
 
 ## Reporting a vulnerability
 
-Please report security problems privately. Use GitHub's **Report a vulnerability** button on the [Security tab](https://github.com/PraiseKeyz/relay-accounts/security/advisories/new). Do not open a public issue.
+Please report security problems privately. Use GitHub's **Report a vulnerability** button on the [Security tab](https://github.com/PraiseKeyz/baton/security/advisories/new). Do not open a public issue.
 
 Include:
 
-- the Relay version, your editor and your operating system
+- the Baton version, your editor and your operating system
 - the output of `claude --version`
 - what an attacker could do, and the steps to reproduce it
 
@@ -22,11 +22,11 @@ You should get a reply within 7 days. Fixes for confirmed problems ship in a pat
 
 In scope:
 
-- Ways for content in a workspace, a transcript or Claude's output to run code in the Relay panel.
+- Ways for content in a workspace, a transcript or Claude's output to run code in the Baton panel.
 - Ways to get a tool approved without the user's decision, or to replay an earlier approval.
 - Ways to send a conversation to a different account without the user's consent.
-- Ways to make Relay delete files outside its own profile folders.
-- Leaks of sign-in tokens or conversation content by Relay.
+- Ways to make Baton delete files outside its own profile folders.
+- Leaks of sign-in tokens or conversation content by Baton.
 
 Out of scope:
 
@@ -36,4 +36,4 @@ Out of scope:
 
 ## Design safeguards
 
-See [Architecture](docs/architecture.md#permissions) for how Relay handles permissions, consent and the panel's Content Security Policy.
+See [Architecture](docs/architecture.md#permissions) for how Baton handles permissions, consent and the panel's Content Security Policy.

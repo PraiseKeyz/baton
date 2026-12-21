@@ -1,6 +1,6 @@
 # Release process
 
-Relay is published to two places:
+Baton is published to two places:
 
 - the Visual Studio Marketplace, used by VS Code
 - Open VSX, used by Cursor, Windsurf and VSCodium
@@ -38,14 +38,14 @@ The release workflow skips either store if its secret is missing. The GitHub rel
    ```
 6. The **Release** workflow then:
    - runs the full check
-   - builds `relay-accounts-X.Y.Z.vsix`
+   - builds `baton-X.Y.Z.vsix`
    - creates a GitHub release with that file attached and the matching changelog section as its notes
    - publishes to the Marketplace and Open VSX when their tokens are set
 
 ## Checking a release
 
 - Install the `.vsix` from the GitHub release on a clean editor, then:
-  - open Relay
+  - open Baton
   - add an account
   - send a message
   - continue a conversation with a second account

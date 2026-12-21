@@ -1,12 +1,12 @@
-# Contributing to Relay
+# Contributing to Baton
 
 Thank you for helping. Bug reports, fixes and documentation improvements are welcome.
 
 ## Before you start
 
 - For anything larger than a small fix, open an issue first so we can agree on the approach.
-- Relay never switches account automatically and never moves a conversation without consent. Changes that weaken either won't be accepted.
-- Relay is independent of Anthropic. Don't add Anthropic logos or styling, and don't use "Claude Code" in product names.
+- Baton never switches account automatically and never moves a conversation without consent. Changes that weaken either won't be accepted.
+- Baton is independent of Anthropic. Don't add Anthropic logos or styling, and don't use "Claude Code" in product names.
 
 ## Workflow
 
