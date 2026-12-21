@@ -90,7 +90,7 @@
     "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.webview.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "test": "npm run build && node --test tests/unit/",
+    "test": "npm run build && node --test \"tests/unit/*.test.cjs\"",
     "test:chat": "npm run build:webview && node tests/chat.cjs",
     "test:cli": "npm run build:host && node tests/loopback.cjs",
     "icon": "node scripts/render-icon.cjs",
