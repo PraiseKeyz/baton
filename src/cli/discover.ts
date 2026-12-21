@@ -3,10 +3,15 @@ import { delimiter, join } from "node:path";
 import {
   ACCOUNT_SWITCH_FLAG,
   BUNDLED_BINARY,
+  CLI_NAME,
   EXTENSION_FOLDER,
   EXTENSION_ROOTS,
+  PLATFORM,
+  SETTING_CLI_PATH,
+  SETTINGS_SECTION,
   STATIC_CLI_CANDIDATES,
 } from "../config";
+import { findEnvKey } from "../platform";
 import { baseEnv } from "./env";
 import { exec } from "./exec";
 import { compareVersions, parseVersion } from "./version";
@@ -65,10 +70,10 @@ function bundledBinaries(): Candidate[] {
 
 function pathBinaries(): Candidate[] {
   return [
-    ...(process.env.PATH ?? "")
+    ...(process.env[findEnvKey(process.env, "PATH", PLATFORM)] ?? "")
       .split(delimiter)
       .filter(Boolean)
-      .map((dir) => join(dir, "claude")),
+      .map((dir) => join(dir, CLI_NAME)),
     ...STATIC_CLI_CANDIDATES,
   ].map((path) => ({ path, pinned: false }));
 }
@@ -122,7 +127,7 @@ async function discover(configured?: string): Promise<ClaudeCli> {
       return { path: candidate.path, version: candidate.version };
   throw new Error(
     configured
-      ? `The Claude CLI at ${configured} does not support ${ACCOUNT_SWITCH_FLAG}. Update Claude Code or clear relay.cliPath.`
+      ? `The Claude CLI at ${configured} does not support ${ACCOUNT_SWITCH_FLAG}. Update Claude Code or clear the ${SETTINGS_SECTION}.${SETTING_CLI_PATH} setting.`
       : "No compatible Claude CLI found. Install or update Claude Code.",
   );
 }

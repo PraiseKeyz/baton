@@ -16,6 +16,7 @@ export class AccountService implements v.Disposable {
   private readonly changed = new v.EventEmitter<void>();
   private readonly loginTerminals = new Set<v.Terminal>();
   private readonly subscriptions: v.Disposable[] = [];
+  private readonly warned = new Set<string>();
   private refreshing: Promise<void> | undefined;
   readonly onDidChange = this.changed.event;
 
@@ -98,10 +99,16 @@ export class AccountService implements v.Disposable {
   prepare(record: ProfileRecord): void {
     if (!record.configDir) return;
     const report = prepareProfileDir(record.configDir);
-    if (report.conflicts.length)
-      void v.window.showWarningMessage(
-        `Relay profile “${record.label}” has its own ${report.conflicts.join(", ")}. Those are not shared with your other accounts.`,
-      );
+    const separate = [...report.conflicts, ...report.unshared];
+    const key = `${record.id}:${separate.join(",")}`;
+    if (!separate.length || this.warned.has(key)) return;
+    this.warned.add(key);
+    const reason = report.unshared.length
+      ? " Windows needs Developer Mode turned on to link files, so Relay could not share them."
+      : "";
+    void v.window.showWarningMessage(
+      `The “${record.label}” account keeps its own ${separate.join(", ")}, separate from your other accounts.${reason}`,
+    );
   }
 
   async add(): Promise<ProfileRecord | undefined> {
@@ -131,7 +138,7 @@ export class AccountService implements v.Disposable {
     this.prepare(record);
     const cli = await this.cli();
     const terminal = v.window.createTerminal({
-      name: `Relay · sign in to ${record.label}`,
+      name: `Sign in · ${record.label}`,
       shellPath: cli.path,
       shellArgs: ["auth", "login", "--claudeai"],
       cwd: HOME,

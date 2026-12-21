@@ -20,8 +20,9 @@ test("profile folders link shared Claude data and keep their own sign-in files",
   fs.writeFileSync(path.join(source, "settings.json"), "{}");
   const profiles = path.join(root, "profiles");
   const dir = path.join(profiles, "work");
-  const report = prepareProfileDir(dir, source);
+  const report = prepareProfileDir(dir, { source });
   assert.deepEqual(report.conflicts, []);
+  assert.deepEqual(report.unshared, []);
   for (const name of ["projects", "file-history", "skills", "settings.json"]) {
     assert(fs.lstatSync(path.join(dir, name)).isSymbolicLink(), name);
     assert.equal(fs.realpathSync(path.join(dir, name)), fs.realpathSync(path.join(source, name)));
@@ -30,7 +31,7 @@ test("profile folders link shared Claude data and keep their own sign-in files",
   fs.writeFileSync(path.join(source, "CLAUDE.md"), "x");
   fs.mkdirSync(path.join(dir, "agents"));
   fs.mkdirSync(path.join(source, "agents"));
-  const again = prepareProfileDir(dir, source);
+  const again = prepareProfileDir(dir, { source });
   assert.deepEqual(again.linked, ["CLAUDE.md"]);
   assert.deepEqual(again.conflicts, ["agents"]);
   fs.writeFileSync(path.join(source, "projects", "keep.txt"), "kept");
@@ -44,14 +45,14 @@ test("only folders inside the profiles root count as managed", () => {
   assert(isManagedProfileDir(path.join(root, "a"), root));
   assert(!isManagedProfileDir(root, root));
   assert(!isManagedProfileDir(path.join(root, "..", "outside"), root));
-  assert(!isManagedProfileDir(path.join(root + "-other", "a"), root));
+  assert(!isManagedProfileDir(path.join(`${root}-other`, "a"), root));
   assert.throws(() => removeProfileDir(path.join(root, "..", "outside"), root), /does not manage/);
 });
 
 function writeSession(configDir, cwd, id, lines) {
   const folder = projectFolder(cwd, configDir);
   fs.mkdirSync(folder, { recursive: true });
-  fs.writeFileSync(path.join(folder, `${id}.jsonl`), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  fs.writeFileSync(path.join(folder, `${id}.jsonl`), `${lines.map((l) => JSON.stringify(l)).join("\n")}\n`);
 }
 
 test("sessions list titles, owners and history for a project", () => {

@@ -18,7 +18,7 @@ const shared = path.join(home, "claude-default");
 fs.mkdirSync(cwd);
 const profiles = ["work", "personal"].map((name) => {
   const dir = path.join(home, "profiles", name);
-  prepareProfileDir(dir, shared);
+  prepareProfileDir(dir, { source: shared });
   return dir;
 });
 

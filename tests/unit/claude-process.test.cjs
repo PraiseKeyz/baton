@@ -19,14 +19,11 @@ function mock(mode = "ask") {
   });
   const events = [];
   const replies = [];
-  child.stdin.on("data", (d) =>
-    String(d)
-      .split("\n")
-      .filter(Boolean)
-      .forEach((l) => replies.push(JSON.parse(l))),
-  );
+  child.stdin.on("data", (d) => {
+    for (const l of String(d).split("\n").filter(Boolean)) replies.push(JSON.parse(l));
+  });
   const proc = new ClaudeProcess(child, mode, (e) => events.push(e));
-  const push = (o) => child.stdout.write(JSON.stringify(o) + "\n");
+  const push = (o) => child.stdout.write(`${JSON.stringify(o)}\n`);
   const tick = () => new Promise((r) => setImmediate(r));
   return { child, proc, events, replies, push, tick };
 }

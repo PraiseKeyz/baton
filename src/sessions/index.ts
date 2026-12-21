@@ -1,7 +1,8 @@
 import * as fs from "node:fs";
 import { join } from "node:path";
-import { DEFAULT_CONFIG_DIR, LIMITS, SESSION_FILE } from "../config";
+import { LIMITS, SESSION_FILE } from "../config";
 import { parseJson } from "../util/json";
+import { projectFolder } from "./project-folder";
 import { messageText, type TranscriptLine } from "./transcript";
 
 export interface SessionOwner {
@@ -26,9 +27,7 @@ interface ScanResult {
 const SCAN_HINT = /"(customTitle|aiTitle|lastPrompt|session-owner|type"\s*:\s*"user)"/;
 const cache = new Map<string, ScanResult>();
 
-export function projectFolder(cwd: string, configDir: string = DEFAULT_CONFIG_DIR): string {
-  return join(configDir, "projects", cwd.replace(/[^a-zA-Z0-9]/g, "-"));
-}
+export { projectFolder };
 
 function scan(file: string, stat: fs.Stats): ScanResult {
   const stamp = `${stat.size}-${stat.mtimeMs}`;

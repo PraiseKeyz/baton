@@ -1,11 +1,13 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { currentPlatform, platformPaths } from "./platform";
 
+export const PLATFORM = currentPlatform();
 export const HOME = homedir();
 export const DEFAULT_CONFIG_DIR = join(HOME, ".claude");
 export const DEFAULT_GLOBAL_STATE = join(HOME, ".claude.json");
 export const PROFILE_GLOBAL_STATE = ".claude.json";
-export const RELAY_HOME = join(HOME, ".relay-claude");
+export const RELAY_HOME = join(HOME, ".relay-accounts");
 export const PROFILES_DIR = join(RELAY_HOME, "profiles");
 export const DEFAULT_PROFILE_ID = "default";
 export const DEFAULT_PROFILE_LABEL = "Default";
@@ -24,23 +26,22 @@ export const SHARED_ENTRIES = [
 ] as const;
 export const ALWAYS_SHARED_DIRS = ["projects", "file-history"] as const;
 
+const paths = platformPaths(PLATFORM, HOME, process.env);
+
 export const EXTENSION_ROOTS = [
   ".vscode/extensions",
   ".vscode-insiders/extensions",
+  ".vscode-oss/extensions",
   ".cursor/extensions",
   ".windsurf/extensions",
 ].map((p) => join(HOME, p));
 export const EXTENSION_FOLDER = /^anthropic\.claude-code-(\d+\.\d+\.\d+)/;
-export const BUNDLED_BINARY = ["resources", "native-binary", "claude"];
-export const EXTRA_PATH_DIRS = ["/opt/homebrew/bin", "/usr/local/bin", join(HOME, ".local/bin")];
-export const STATIC_CLI_CANDIDATES = [
-  join(HOME, ".claude/local/claude"),
-  join(HOME, ".local/bin/claude"),
-  "/opt/homebrew/bin/claude",
-  "/usr/local/bin/claude",
-];
+export const CLI_NAME = paths.cliName;
+export const BUNDLED_BINARY = ["resources", "native-binary", CLI_NAME];
+export const EXTRA_PATH_DIRS = paths.extraPathDirs;
+export const STATIC_CLI_CANDIDATES = paths.staticCandidates;
 export const ACCOUNT_SWITCH_FLAG = "--allow-account-switch";
-export const STRIPPED_ENV = /^(ANTHROPIC_|CLAUDE_|CLAUDECODE)/;
+export const STRIPPED_ENV = /^(ANTHROPIC_|CLAUDE_|CLAUDECODE)/i;
 
 export const LIMITS = {
   toolOutput: 20_000,
@@ -52,22 +53,26 @@ export const LIMITS = {
   stderrTail: 1_200,
   stopGraceMs: 1_500,
   cliTimeoutMs: 20_000,
+  projectFolderName: 200,
 };
 
 export const STATE_KEYS = {
-  profiles: "relay.profiles.v1",
-  lastProfile: "relay.lastProfile",
-  consentPrefix: "relay.consent.",
+  profiles: "relayAccounts.profiles.v1",
+  lastProfile: "relayAccounts.lastProfile",
+  consentPrefix: "relayAccounts.consent.",
 };
 
-export const SETTINGS_SECTION = "relay";
+export const SETTINGS_SECTION = "relayAccounts";
 export const SETTING_CLI_PATH = "cliPath";
 
 export const COMMANDS = {
-  open: "relay.open",
-  terminal: "relay.openTerminal",
-  addAccount: "relay.addAccount",
+  open: "relayAccounts.open",
+  terminal: "relayAccounts.openTerminal",
+  addAccount: "relayAccounts.addAccount",
+  manageAccounts: "relayAccounts.manageAccounts",
 };
+
+export const WEBVIEW_TYPE = "relayAccounts.chat";
 
 export const USAGE_LIMIT_PATTERN =
   /usage limit|rate limit|limit reached|limit will reset|hit your limit|out of (extra )?usage|credit balance is too low/i;
