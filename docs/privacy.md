@@ -1,0 +1,39 @@
+# Privacy notice
+
+Relay runs entirely on your computer. It has no servers of its own and sends nothing to its author.
+
+## What Relay sends, and where
+
+| Data | Goes to | How |
+| --- | --- | --- |
+| Your messages, and the files and command output Claude reads | Anthropic | Through the Claude Code CLI on your computer, the same way as when you use the CLI yourself. |
+| Earlier messages of a conversation you move to another account | Anthropic, under that account | Only after you agree in the consent prompt. |
+
+Relay makes no other network requests. It has no telemetry, analytics or crash reporting.
+
+## What Relay stores on your computer
+
+| Data | Where |
+| --- | --- |
+| The names of your accounts and their profile folder paths | VS Code's global extension storage |
+| The last account you used | VS Code's global extension storage |
+| Your consent answers, saved as one-way hashes of account, organization, project and conversation | VS Code's per-workspace extension storage |
+| One profile folder per added account, holding Claude Code's own files for that account | `~/.relay-accounts/profiles/` |
+
+Relay never reads, copies or stores sign-in tokens. Claude Code keeps them in the macOS Keychain, or in a credentials file inside each profile folder on Windows and Linux.
+
+Relay reads, but never changes, Claude Code's conversation transcripts in `~/.claude/projects`. It reads them to show titles, owners and earlier messages.
+
+## Removing Relay's data
+
+- To remove one account, use **Remove** in the accounts dialog. That signs the account out and deletes its profile folder.
+- To remove everything:
+  1. Remove each added account.
+  2. Uninstall Relay.
+  3. Delete `~/.relay-accounts`.
+
+Your conversations stay in `~/.claude/projects`, which belongs to Claude Code.
+
+## Anthropic's terms
+
+Each account is subject to Anthropic's terms and its organization's policies. Relay does not change how Anthropic handles your data. See Anthropic's privacy policy for that.

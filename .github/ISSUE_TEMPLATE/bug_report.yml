@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in Relay does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste sign-in tokens or private conversation content.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Relay
+        2. Choose the Work account
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [macOS, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: editor
+    attributes:
+      label: Editor and version
+      placeholder: VS Code 1.107.0
+    validations:
+      required: true
+  - type: input
+    id: relay
+    attributes:
+      label: Relay version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: cli
+    attributes:
+      label: Output of claude --version
+    validations:
+      required: true

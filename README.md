@@ -1,63 +1,127 @@
-# Relay for Claude Code · 1.0
+# Relay: Multi-Account Chat (Powered by Claude)
 
-Relay is a VS Code chat panel for Claude Code that works with several Claude accounts at once. Each account stays signed in, and a conversation started with one account can be continued with another.
+Relay is a chat panel for VS Code that runs Claude with more than one Claude account. Every account stays signed in at the same time. You choose which account answers each message, and you can carry a conversation from one account to another.
 
-## Why it exists
+![Relay chat panel in the dark theme](docs/images/chat-dark.png)
 
-Claude Code keeps one sign-in in `~/.claude`. Switching accounts means signing out and back in, which also switches the Claude extension and the `claude` command. A conversation started with one account is also refused by another account unless you pass the CLI's own `--allow-account-switch` flag.
+> Relay is an independent project. It is not made, endorsed or supported by Anthropic. "Claude" is a trademark of Anthropic, PBC.
 
-Relay works around both with documented Claude Code features. It never copies credentials or edits transcripts.
+## Why Relay
 
-- **One profile folder per account.** Each account gets its own `CLAUDE_CONFIG_DIR` under `~/.relay-claude/profiles/`, so its sign-in is kept apart from your other accounts. Each profile links back to your normal `~/.claude` for `projects`, `file-history`, `todos`, `settings.json`, `CLAUDE.md`, `skills`, `agents`, `commands`, `plugins` and `output-styles`. Every account therefore sees the same conversations, settings and skills.
-- **The Default account** is your normal `~/.claude` sign-in, shared with the Claude extension and the `claude` command.
-- **Moving a conversation to another account.** Claude Code records which account owns a conversation. When you continue it with another account, Relay first asks for your consent, because the earlier messages are sent to that account and its organization admins may be able to see them. Relay then resumes with `--allow-account-switch`. It remembers the answer for that conversation and account.
-- **Relay never switches accounts by itself.** When an account reaches its usage limit, Relay says so and offers your other signed-in accounts. You choose, then send again.
+The Claude Code CLI keeps one sign-in at a time. Changing accounts means signing out and back in, and that switches the account for every tool that uses the CLI. A conversation started with one account is also refused by another account unless you approve the move.
 
-## Using it
+Relay solves both:
 
-1. Open a trusted local folder and click **Relay** in the status bar, or run **Relay: Open Claude Chat**.
-2. Click the account chip in the composer, then **Add account**. Name it, for example Work, and finish the sign-in in the terminal and browser that open. Relay refreshes when the sign-in terminal closes.
-3. Pick the account for the next message from the chip. Each panel keeps its own account, so two panels can use two accounts at the same time.
-4. Conversations that another account started carry a badge in the sidebar. When you open one, a note above the composer says which account continues it.
+- **Separate sign-ins.** Each account gets its own profile folder, so signing in to one never signs you out of another.
+- **Shared work.** Conversations, settings, skills, agents and plugins are shared by every account.
+- **Consent before moving a conversation.** Relay asks once before another account continues a conversation, then remembers your answer.
+- **Manual choice only.** When an account reaches its usage limit, Relay tells you and offers your other accounts. It never switches account by itself.
 
-Other controls:
+## Requirements
 
-- **Enter** sends and **Shift+Enter** adds a line. **Escape** or **Stop** interrupts. Stopping does not undo tool actions.
-- **Always ask** offers Read, Glob, Grep, Bash, Edit and Write and asks before each command or edit. **Auto** passes `--permission-mode auto`. **Claude rules** uses your saved permissions. **Read only** limits Claude to Read, Glob and Grep. None of these is a sandbox.
-- The paperclip inserts a reference to a project file. The terminal button, or **Relay: Open Claude Terminal as Account…**, opens the normal `claude` command signed in as that account.
-- **Manage accounts** lets you use, rename, sign in again or remove an account. Removing signs the account out and deletes its profile folder. Conversations stay.
-- The panel follows VS Code's light or dark theme, in Claude's colours.
+- VS Code 1.100 or later, or another editor based on it (Cursor, Windsurf, VSCodium).
+- macOS, Windows 10 or 11, or Linux.
+- A Claude Code CLI that supports `--allow-account-switch`. Version 2.1.341 and later are known to work. Installing Anthropic's Claude Code extension also installs a compatible CLI. You can also install the CLI on its own by following [Anthropic's Claude Code documentation](https://code.claude.com/docs).
+- A Claude subscription (Pro, Max, Team or Enterprise) for each account you add.
 
-## How it runs Claude
+## Getting started
 
-Relay finds the newest Claude Code binary that supports `--allow-account-switch`, from the VS Code, Cursor and Windsurf extension folders and your `PATH`. To use a specific one, set `relay.cliPath`.
+1. Install Relay from the Marketplace, or from a `.vsix` file with **Extensions: Install from VSIX…**.
+2. Open a project folder and trust it when VS Code asks.
+3. Click **Relay** in the status bar, or run **Relay: Open Chat** from the Command Palette.
+4. Click the account button next to the permission menu, then **Add account**. Give the account a name, such as Work or Personal.
+5. A terminal opens and starts the Claude sign-in. Finish signing in in your browser. Relay refreshes when that terminal closes.
+6. Type a message and press **Enter**.
 
-Each panel keeps one `claude -p --input-format stream-json --output-format stream-json` process per conversation, account and permission mode. Follow-up messages go to the running process, so they start without the CLI's startup delay. Relay checks the account's sign-in each time it starts a process. It answers permission prompts over stdio with single-use tokens, and it denies background commands and commands that contain control characters.
+The **Default** account is the sign-in Claude Code already uses on your computer. You can use it as it is, or add separate accounts next to it.
 
-## Development
+## Using Relay
 
-```sh
-npm install
-npm run typecheck
-npm test
-npm run test:chat
-RELAY_TEST_CLI=/absolute/path/to/claude npm run test:cli
-npm run package
-```
+### Choose an account
 
-- `npm test` runs the unit tests for the process runner, profile folders, the session index, message validation and version sorting.
-- `npm run test:chat` drives the panel in Google Chrome at desktop and phone widths, in both themes. Set `RELAY_SCREENSHOTS` to a folder to keep screenshots.
-- `npm run test:cli` runs the real Claude binary against a local fake API. It writes a file after a permission prompt, sends a second message to the same running process, checks that the transcript lands in the shared folder, and resumes from a second profile with `--allow-account-switch`.
-- `npm run package` builds `relay.vsix`. Install it with `code --install-extension relay.vsix`.
+The account button in the message box chooses the account for the next message. Each chat panel remembers its own choice, so two panels can use two accounts at the same time.
 
-Code layout:
+### Continue a conversation with another account
 
-- `src/cli/`: finds the CLI and builds its environment.
-- `src/profiles/`: account records, profile folders, sign-in status and account actions.
-- `src/sessions/`: the conversation index, owner records and history pages.
-- `src/runner/`: CLI arguments and the long-running Claude process.
-- `src/panel/`: the webview protocol, message validation, consent and the panel controller.
-- `webview/`: the panel UI, bundled by esbuild into `media/chat.js`.
-- `media/`: the panel markup, styles and icons.
+Open the conversation from the sidebar and choose a different account. A note above the message box tells you which account started the conversation and which one will continue it.
 
-The Markdown renderer is markdown-it 15.1.0, vendored with its licence in `vendor/`.
+The first time you send a message, Relay asks for your consent. The earlier messages in the conversation are sent to the new account, and that account's organization admins may be able to see them. Relay remembers your answer for that conversation and account.
+
+### When an account reaches its usage limit
+
+Relay shows a notice that names the account and offers a **Continue as …** button for each of your other signed-in accounts. Your message goes back in the message box, so you can send it again after you choose.
+
+![Usage limit notice offering another account](docs/images/limit-dark.png)
+
+### Permissions
+
+The permission menu controls what Claude may do:
+
+| Mode | What Claude can do |
+| --- | --- |
+| Always ask | Read files freely, and ask before every command or file edit. |
+| Auto | Uses Claude Code's auto mode, where Claude decides which commands and edits need your approval. |
+| Claude rules | Follow the permission rules saved in your Claude Code settings. |
+| Read only | Read and search files only. |
+
+Your Claude Code settings, hooks and managed policies still apply. No mode is a sandbox: approved commands run with your user's rights.
+
+### Manage accounts
+
+Open **Manage accounts** from the account button, the sidebar, or the Command Palette.
+
+![Accounts dialog in the light theme](docs/images/accounts-light.png)
+
+From there you can:
+
+- choose the account for this panel
+- open a terminal running Claude as that account
+- sign in again
+- rename an account
+- remove an account
+
+Removing an account signs it out and deletes its profile folder. Conversations stay, because they are shared.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| Enter | Send |
+| Shift+Enter | New line |
+| Escape | Stop the reply |
+| Alt+N (Option+N on macOS) | New conversation |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| Relay: Open Chat | Opens the chat panel for the current folder. |
+| Relay: Manage Accounts | Opens the chat panel at the accounts dialog. |
+| Relay: Add Account | Adds an account and starts its sign-in. |
+| Relay: Open Claude Terminal as Account… | Opens the Claude CLI in a terminal as the account you pick. |
+
+## Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `relayAccounts.cliPath` | empty | Full path to the Claude CLI. When empty, Relay uses the newest installed copy that supports `--allow-account-switch`. |
+
+## Privacy
+
+Relay has no servers and collects no telemetry. Your messages go from the Claude Code CLI to Anthropic, exactly as they do when you use the CLI yourself. Relay never reads, copies or stores your sign-in tokens. Read [the privacy notice](docs/privacy.md) for the details.
+
+## Learn more
+
+- [How accounts and profiles work](docs/accounts-and-profiles.md)
+- [Platform notes for macOS, Windows and Linux](docs/platform-support.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Architecture](docs/architecture.md)
+- [Development guide](docs/development.md)
+- [Release process](docs/releasing.md)
+- [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+[MIT](LICENSE). The bundled Markdown renderer is [markdown-it](https://github.com/markdown-it/markdown-it), also under the MIT license (see `vendor/LICENSE`).
