@@ -1,14 +1,12 @@
 import { basename } from "node:path";
 import * as v from "vscode";
 import { findCli, resetCli } from "./cli/discover";
-import { COMMANDS, SETTING_CLI_PATH, SETTINGS_SECTION, WEBVIEW_TYPE } from "./config";
+import { COMMANDS, PRODUCT, SETTING_CLI_PATH, SETTINGS_SECTION, WEBVIEW_TYPE } from "./config";
 import { ChatPanel } from "./panel/chat-panel";
 import { ConsentStore } from "./panel/consent";
 import { MEDIA_FOLDER, VENDOR_FOLDER } from "./panel/html";
 import { AccountService } from "./profiles/service";
 import { ProfileStore } from "./profiles/store";
-
-const PRODUCT = "Relay";
 
 function configuredCli(): string | undefined {
   const value = v.workspace.getConfiguration(SETTINGS_SECTION).get<string>(SETTING_CLI_PATH, "").trim();

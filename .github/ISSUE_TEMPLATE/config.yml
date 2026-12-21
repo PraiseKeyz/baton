@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security problem
-    url: https://github.com/PraiseKeyz/relay-accounts/security/advisories/new
+    url: https://github.com/PraiseKeyz/baton/security/advisories/new
     about: Report vulnerabilities privately, not in a public issue.
   - name: Problems with the Claude Code CLI itself
     url: https://github.com/anthropics/claude-code/issues
-    about: Relay runs Anthropic's CLI. Report problems in the CLI to Anthropic.
+    about: Baton runs Anthropic's CLI. Report problems in the CLI to Anthropic.

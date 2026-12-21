@@ -104,7 +104,7 @@ export class AccountService implements v.Disposable {
     if (!separate.length || this.warned.has(key)) return;
     this.warned.add(key);
     const reason = report.unshared.length
-      ? " Windows needs Developer Mode turned on to link files, so Relay could not share them."
+      ? " Windows needs Developer Mode turned on to link files, so Baton could not share them."
       : "";
     void v.window.showWarningMessage(
       `The “${record.label}” account keeps its own ${separate.join(", ")}, separate from your other accounts.${reason}`,
@@ -164,7 +164,7 @@ export class AccountService implements v.Disposable {
   async remove(id: string): Promise<boolean> {
     const record = this.require(id);
     if (record.id === DEFAULT_PROFILE_ID || !record.configDir) {
-      void v.window.showInformationMessage("The Default account cannot be removed from Relay.");
+      void v.window.showInformationMessage("The Default account cannot be removed from Baton.");
       return false;
     }
     const email = this.statuses.get(id)?.identity?.email;
@@ -173,7 +173,7 @@ export class AccountService implements v.Disposable {
       {
         modal: true,
         detail:
-          "Relay signs this account out and deletes its profile folder. Conversations stay, because they are shared with your other accounts.",
+          "Baton signs this account out and deletes its profile folder. Conversations stay, because they are shared with your other accounts.",
       },
       "Remove",
     );
@@ -234,7 +234,7 @@ export class AccountService implements v.Disposable {
 
   private require(id: string): ProfileRecord {
     const record = this.record(id);
-    if (!record) throw new Error("That account is no longer in Relay.");
+    if (!record) throw new Error("That account is no longer in Baton.");
     return record;
   }
 

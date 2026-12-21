@@ -37,7 +37,7 @@ test("the child environment drops Claude and Anthropic variables", () => {
 });
 
 test("long project paths resolve to the folder Claude Code shortened", () => {
-  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "relay-long-"));
+  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "baton-long-"));
   const cwd = `/work/${"deep/".repeat(50)}app`;
   const encoded = cwd.replace(/[^a-zA-Z0-9]/g, "-");
   assert(encoded.length > 200);

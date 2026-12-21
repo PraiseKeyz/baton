@@ -30,12 +30,12 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npx vsce package --no-dependencies --out relay-accounts.vsix
+      - run: npx vsce package --no-dependencies --out baton.vsix
       - if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
         with:
-          name: relay-accounts-vsix
-          path: relay-accounts.vsix
+          name: baton-vsix
+          path: baton.vsix
 
   ui:
     name: Panel UI
@@ -66,5 +66,5 @@ jobs:
       - run: npm ci
       - name: Install the Claude Code CLI
         run: curl -fsSL https://claude.ai/install.sh | bash
-      - run: echo "RELAY_TEST_CLI=$HOME/.local/bin/claude" >> "$GITHUB_ENV"
+      - run: echo "BATON_TEST_CLI=$HOME/.local/bin/claude" >> "$GITHUB_ENV"
       - run: npm run test:cli

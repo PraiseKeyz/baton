@@ -65,6 +65,6 @@ export function isManagedProfileDir(dir: string, root: string = PROFILES_DIR): b
 }
 
 export function removeProfileDir(dir: string, root: string = PROFILES_DIR): void {
-  if (!isManagedProfileDir(dir, root)) throw new Error("Refusing to delete a folder Relay does not manage.");
+  if (!isManagedProfileDir(dir, root)) throw new Error("Refusing to delete a folder Baton does not manage.");
   fs.rmSync(dir, { recursive: true, force: true });
 }

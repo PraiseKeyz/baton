@@ -6,10 +6,10 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const root = path.resolve(__dirname, "..");
-const shots = process.env.RELAY_SCREENSHOTS;
+const shots = process.env.BATON_SCREENSHOTS;
 
 function renderPage() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "relay-chat-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "baton-chat-"));
   const url = (...parts) => pathToFileURL(path.join(root, ...parts)).href;
   const html = fs
     .readFileSync(path.join(root, "media/chat.html"), "utf8")

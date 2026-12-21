@@ -23,7 +23,7 @@ interface PendingTurn {
 }
 
 const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u202a-\u202e\u2066-\u2069]/;
-const DENY_MESSAGE = "Permission denied by Relay. Do not retry this operation.";
+const DENY_MESSAGE = "Permission denied by Baton. Do not retry this operation.";
 
 export class ClaudeProcess {
   private turn: PendingTurn | undefined;

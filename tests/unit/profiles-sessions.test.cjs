@@ -10,7 +10,7 @@ const { isCrossAccount } = require("../../dist/sessions/ownership");
 const { parseMessage } = require("../../dist/panel/parse-message");
 const { compareVersions, parseVersion } = require("../../dist/cli/version");
 
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "relay-unit-"));
+const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "baton-unit-"));
 const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
 
 test("profile folders link shared Claude data and keep their own sign-in files", () => {

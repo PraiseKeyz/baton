@@ -170,7 +170,7 @@ export class ChatPanel {
       case "attach":
         return this.attach();
       case "selectProfile":
-        if (!accounts.record(message.profileId)) throw new Error("That account is no longer in Relay.");
+        if (!accounts.record(message.profileId)) throw new Error("That account is no longer in Baton.");
         this.profileId = message.profileId;
         this.postProfiles();
         return;
@@ -225,7 +225,7 @@ export class ChatPanel {
   private async send(requestedId: string, profileId: string, text: string, mode: PermissionMode): Promise<void> {
     const accounts = this.deps.accounts;
     const record = accounts.record(profileId);
-    if (!record) throw new Error("That account is no longer in Relay.");
+    if (!record) throw new Error("That account is no longer in Baton.");
     this.profileId = profileId;
     const known = accounts.status(profileId);
     if (known?.state !== "signedIn" || !known.identity)

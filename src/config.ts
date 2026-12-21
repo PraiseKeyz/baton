@@ -7,8 +7,9 @@ export const HOME = homedir();
 export const DEFAULT_CONFIG_DIR = join(HOME, ".claude");
 export const DEFAULT_GLOBAL_STATE = join(HOME, ".claude.json");
 export const PROFILE_GLOBAL_STATE = ".claude.json";
-export const RELAY_HOME = join(HOME, ".relay-accounts");
-export const PROFILES_DIR = join(RELAY_HOME, "profiles");
+export const PRODUCT = "Baton";
+export const APP_HOME = join(HOME, ".baton-accounts");
+export const PROFILES_DIR = join(APP_HOME, "profiles");
 export const DEFAULT_PROFILE_ID = "default";
 export const DEFAULT_PROFILE_LABEL = "Default";
 
@@ -57,22 +58,22 @@ export const LIMITS = {
 };
 
 export const STATE_KEYS = {
-  profiles: "relayAccounts.profiles.v1",
-  lastProfile: "relayAccounts.lastProfile",
-  consentPrefix: "relayAccounts.consent.",
+  profiles: "baton.profiles.v1",
+  lastProfile: "baton.lastProfile",
+  consentPrefix: "baton.consent.",
 };
 
-export const SETTINGS_SECTION = "relayAccounts";
+export const SETTINGS_SECTION = "baton";
 export const SETTING_CLI_PATH = "cliPath";
 
 export const COMMANDS = {
-  open: "relayAccounts.open",
-  terminal: "relayAccounts.openTerminal",
-  addAccount: "relayAccounts.addAccount",
-  manageAccounts: "relayAccounts.manageAccounts",
+  open: "baton.open",
+  terminal: "baton.openTerminal",
+  addAccount: "baton.addAccount",
+  manageAccounts: "baton.manageAccounts",
 };
 
-export const WEBVIEW_TYPE = "relayAccounts.chat";
+export const WEBVIEW_TYPE = "baton.chat";
 
 export const USAGE_LIMIT_PATTERN =
   /usage limit|rate limit|limit reached|limit will reset|hit your limit|out of (extra )?usage|credit balance is too low/i;

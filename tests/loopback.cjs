@@ -9,10 +9,10 @@ const { ClaudeProcess } = require("../dist/runner/claude-process");
 const { prepareProfileDir } = require("../dist/profiles/layout");
 const { listSessions } = require("../dist/sessions/index");
 
-const bin = process.env.RELAY_TEST_CLI;
-if (!bin || !path.isAbsolute(bin)) throw new Error("Set RELAY_TEST_CLI to an absolute Claude binary path");
+const bin = process.env.BATON_TEST_CLI;
+if (!bin || !path.isAbsolute(bin)) throw new Error("Set BATON_TEST_CLI to an absolute Claude binary path");
 
-const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "relay-cli-")));
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "baton-cli-")));
 const cwd = path.join(home, "project");
 const shared = path.join(home, "claude-default");
 fs.mkdirSync(cwd);

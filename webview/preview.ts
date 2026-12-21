@@ -10,7 +10,7 @@ export function startPreview(update: (message: ToWebview) => void): void {
       update({ kind: "profiles", profiles: PROFILES, activeId: message.profileId });
       return;
     }
-    setStatus("Preview only · Open Relay in VS Code to use Claude");
+    setStatus("Preview only · Open Baton in VS Code to use Claude");
   });
   update({ kind: "init", folder: "Example project" });
   update({ kind: "busy", busy: false });

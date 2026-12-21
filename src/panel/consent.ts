@@ -28,7 +28,7 @@ export class ConsentStore {
       {
         modal: true,
         detail:
-          "Another account started this conversation. Its earlier messages will be sent to this account, and this account's organization admins may be able to see them. Relay remembers your answer for this conversation and account.",
+          "Another account started this conversation. Its earlier messages will be sent to this account, and this account's organization admins may be able to see them. Baton remembers your answer for this conversation and account.",
       },
       "Continue with this account",
     );

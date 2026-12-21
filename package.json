@@ -1,18 +1,18 @@
 {
-  "name": "relay-accounts",
-  "displayName": "Relay: Multi-Account Chat (Powered by Claude)",
+  "name": "baton",
+  "displayName": "Baton: Multi-Account Chat (Powered by Claude)",
   "version": "1.0.0",
   "publisher": "praisekeyz",
   "description": "Chat with Claude in VS Code using several Claude accounts, each signed in at once, and carry a conversation from one account to another.",
   "license": "MIT",
   "author": "PraiseKeyz",
-  "homepage": "https://github.com/PraiseKeyz/relay-accounts#readme",
+  "homepage": "https://github.com/PraiseKeyz/baton#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/PraiseKeyz/relay-accounts.git"
+    "url": "https://github.com/PraiseKeyz/baton.git"
   },
   "bugs": {
-    "url": "https://github.com/PraiseKeyz/relay-accounts/issues"
+    "url": "https://github.com/PraiseKeyz/baton/issues"
   },
   "keywords": [
     "claude",
@@ -29,7 +29,7 @@
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
   "galleryBanner": {
-    "color": "#1C1D21",
+    "color": "#1F1F1F",
     "theme": "dark"
   },
   "categories": [
@@ -43,38 +43,38 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Relay lets Claude read files, run commands and edit code in the workspace, so it only runs in trusted folders."
+      "description": "Baton lets Claude read files, run commands and edit code in the workspace, so it only runs in trusted folders."
     },
     "virtualWorkspaces": false
   },
   "contributes": {
     "commands": [
       {
-        "command": "relayAccounts.open",
+        "command": "baton.open",
         "title": "Open Chat",
-        "category": "Relay",
+        "category": "Baton",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "relayAccounts.manageAccounts",
+        "command": "baton.manageAccounts",
         "title": "Manage Accounts",
-        "category": "Relay"
+        "category": "Baton"
       },
       {
-        "command": "relayAccounts.addAccount",
+        "command": "baton.addAccount",
         "title": "Add Account",
-        "category": "Relay"
+        "category": "Baton"
       },
       {
-        "command": "relayAccounts.openTerminal",
+        "command": "baton.openTerminal",
         "title": "Open Claude Terminal as Account…",
-        "category": "Relay"
+        "category": "Baton"
       }
     ],
     "configuration": {
-      "title": "Relay",
+      "title": "Baton",
       "properties": {
-        "relayAccounts.cliPath": {
+        "baton.cliPath": {
           "type": "string",
           "default": "",
           "scope": "machine",
@@ -95,7 +95,7 @@
     "test:cli": "npm run build:host && node tests/loopback.cjs",
     "icon": "node scripts/render-icon.cjs",
     "check": "npm run lint && npm run typecheck && npm test",
-    "package": "npm run check && vsce package --no-dependencies --out relay-accounts.vsix",
+    "package": "npm run check && vsce package --no-dependencies --out baton.vsix",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {

@@ -54,7 +54,7 @@ export async function readStatus(cli: ClaudeCli, record: ProfileRecord): Promise
     return {
       record,
       state: "unsupported",
-      message: "Signed in with an API key or Console account. Relay needs a Claude subscription sign-in.",
+      message: "Signed in with an API key or Console account. Baton needs a Claude subscription sign-in.",
     };
   const email = status.email.toLowerCase();
   const identity: ProfileIdentity = {

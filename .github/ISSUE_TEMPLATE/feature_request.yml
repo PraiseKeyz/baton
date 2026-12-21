@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement to Relay.
+description: Suggest an improvement to Baton.
 labels: [enhancement]
 body:
   - type: textarea
@@ -13,6 +13,6 @@ body:
     id: idea
     attributes:
       label: Your idea
-      description: How should Relay help? Relay will not switch account automatically or move a conversation without consent.
+      description: How should Baton help? Baton will not switch account automatically or move a conversation without consent.
     validations:
       required: true
