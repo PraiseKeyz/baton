@@ -4,7 +4,7 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 
 ## [1.0.0] - 2026-12-21
 
-First public release, under the name **Baton: Multi-Account Chat (Powered by Claude)** and the extension ID `praisekeyz.baton`.
+First public release, under the name **Baton: Multi-Account Chat (Powered by Claude)** and the extension ID `praisekeyz.baton-accounts`.
 
 ### Added
 
