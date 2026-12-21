@@ -90,6 +90,8 @@ The permission menu controls what Claude may do:
 
 When a plan is ready, choose **Approve plan** to start the work, or say what should change and choose **Keep planning**. After you approve, the menu goes back to **Always ask**.
 
+![Claude's plan waiting for approval](docs/images/plan-dark.png)
+
 Claude can also ask you questions in any mode. Pick an answer, type your own, or skip them.
 
 Your Claude Code settings, hooks and managed policies still apply. No mode is a sandbox: approved commands run with your user's rights.

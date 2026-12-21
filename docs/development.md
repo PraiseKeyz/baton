@@ -30,6 +30,7 @@ Press **F5** in VS Code to start an Extension Development Host with Baton loaded
 | `npm run test:vscode` | Runs Baton in a real VS Code window with a temporary home folder and a fake CLI. Set `BATON_TEST_VSCODE` to the VS Code executable if it isn't in the usual macOS place. |
 | `npm run test:cli` | Runs a real Claude CLI against a fake API on your machine. Set `BATON_TEST_CLI` to the CLI's full path. |
 | `npm run icon` | Renders `media/icon.png` from `media/icon-large.svg`. |
+| `npm run screenshots` | Retakes the README screenshots in `docs/images/` with sample data. |
 | `npm run check` | Runs lint, typecheck and the unit tests. |
 | `npm run package` | Runs `check`, then builds `baton.vsix`. |
 

@@ -237,6 +237,7 @@
     "test:vscode": "npm run build && node tests/vscode.cjs",
     "test:cli": "npm run build:host && node tests/loopback.cjs",
     "icon": "node scripts/render-icon.cjs",
+    "screenshots": "npm run build:webview && node scripts/screenshots.cjs",
     "check": "npm run lint && npm run typecheck && npm test",
     "package": "npm run check && vsce package --no-dependencies --out baton.vsix",
     "vscode:prepublish": "npm run build"
