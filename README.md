@@ -1,6 +1,6 @@
 # Baton: Multi-Account Chat (Powered by Claude)
 
-Baton is a chat panel for VS Code that runs Claude with more than one Claude account. Every account stays signed in at the same time. You choose which account answers each message, and you can carry a conversation from one account to another.
+**Several Claude accounts, signed in at once, in one VS Code chat panel.** You choose which account answers each message, and you can carry a conversation from one account to another.
 
 ![Baton chat panel in the dark theme](docs/images/chat-dark.png)
 

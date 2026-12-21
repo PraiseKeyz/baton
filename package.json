@@ -3,7 +3,7 @@
   "displayName": "Baton: Multi-Account Chat (Powered by Claude)",
   "version": "1.0.0",
   "publisher": "praisekeyz",
-  "description": "Chat with Claude in VS Code using several Claude accounts, each signed in at once, and carry a conversation from one account to another.",
+  "description": "Several Claude accounts signed in at once. Pick which one answers, and carry a conversation from one account to another, in a native VS Code chat panel.",
   "license": "MIT",
   "author": "PraiseKeyz",
   "homepage": "https://github.com/PraiseKeyz/baton#readme",
