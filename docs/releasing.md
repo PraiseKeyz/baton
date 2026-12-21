@@ -12,15 +12,16 @@ Every release is also attached to a GitHub release as a `.vsix` file.
 1. **Marketplace publisher.**
    1. Sign in at <https://marketplace.visualstudio.com/manage> with a Microsoft account.
    2. Create the publisher `praisekeyz`. If you choose another ID, change `publisher` in `package.json` to match.
-   3. In Azure DevOps, create a Personal Access Token with the **Marketplace → Manage** scope and **All accessible organizations**.
-   4. Save it as the repository secret `VSCE_PAT`.
+   3. Open the publisher's **Trusted Publishing** tab and create a policy for GitHub Actions with owner `PraiseKeyz`, repository `baton` and workflow `release.yml`. Leave the environment empty.
+
+   The Marketplace then trusts that workflow, so there is no token to store or renew. If you rename the repository or the workflow file, update the policy.
 2. **Open VSX.**
    1. Sign in at <https://open-vsx.org> with GitHub and sign the publisher agreement.
    2. Create an access token.
    3. Create the namespace with `npx ovsx create-namespace praisekeyz -p <token>`.
    4. Save the token as the repository secret `OVSX_PAT`.
 
-The release workflow skips either store if its secret is missing. The GitHub release is created either way.
+The release workflow skips Open VSX if `OVSX_PAT` is missing. If publishing to the Marketplace fails, the workflow stops before it creates the GitHub release. Fix the cause, then re-run the workflow.
 
 ## Cutting a release
 
@@ -39,8 +40,9 @@ The release workflow skips either store if its secret is missing. The GitHub rel
 6. The **Release** workflow then:
    - runs the full check
    - builds `baton-X.Y.Z.vsix`
+   - publishes to the Marketplace
    - creates a GitHub release with that file attached and the matching changelog section as its notes
-   - publishes to the Marketplace and Open VSX when their tokens are set
+   - publishes to Open VSX when `OVSX_PAT` is set
 
 ## Checking a release
 
