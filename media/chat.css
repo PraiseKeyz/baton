@@ -1283,6 +1283,9 @@ dialog section {
   font-size: 12px;
   padding: 5px 9px;
 }
+.profile .actions button.primary {
+  color: var(--accent-ink);
+}
 .badge {
   flex: none;
   max-width: 100%;

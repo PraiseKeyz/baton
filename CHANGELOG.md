@@ -30,6 +30,10 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 - The panel layout fits narrow sidebars.
 - Each reply is one timeline of text, thinking and tool steps, instead of a separate "Claude" message for every remark. Saved conversations now include their steps.
 
+### Fixed
+
+- The **Sign in** button in the accounts dialog is readable in light themes.
+
 ## [1.0.0] - 2026-12-21
 
 First public release, under the name **Baton: Multi-Account Chat (Powered by Claude)** and the extension ID `praisekeyz.baton-accounts`.
