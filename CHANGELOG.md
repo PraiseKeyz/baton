@@ -4,6 +4,13 @@ All notable changes to Baton are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+
+- Continuing a conversation that had left a background command running could show "Done." instead of a reply, then stay on "Starting Claude" for the next message.
+- The notice that your next message continues a conversation as another account stayed visible while that account was already replying.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
