@@ -124,7 +124,7 @@ export function openDialog(): void {
 function renderHandoff(): void {
   const session = currentSession();
   const active = activeProfile();
-  const show = Boolean(session && active && ownedElsewhere(session.ownerProfileId, session.ownerLabel));
+  const show = Boolean(!state.submitted && session && active && ownedElsewhere(session.ownerProfileId, session.ownerLabel));
   $("handoff").hidden = !show;
   if (show && session && active)
     $("handoffText").textContent = `Started with ${session.ownerLabel}. Your next message continues it as ${active.label}.`;

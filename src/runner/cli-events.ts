@@ -34,6 +34,9 @@ export interface ResultEvent {
 
 export interface CliEvent {
   type: string;
+  state?: string;
+  command_uuid?: string;
+  origin?: { kind?: string };
   subtype?: string;
   uuid?: string;
   model?: string;
