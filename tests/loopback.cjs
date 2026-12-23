@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const cp = require("node:child_process");
 const assert = require("node:assert/strict");
+const { createInterface } = require("node:readline");
 const { buildArgs } = require("../dist/runner/args");
 const { loadCapabilities } = require("../dist/runner/capabilities");
 const { ClaudeProcess } = require("../dist/runner/claude-process");
@@ -108,6 +109,28 @@ function start(configDir, options, port, events) {
   return proc;
 }
 
+function leaveJobRunning(configDir, sessionId, port) {
+  const options = { sessionId, resume: false, mode: "ask", allowAccountSwitch: false };
+  const child = cp.spawn(bin, buildArgs(options), { cwd, env: environment(configDir, port) });
+  children.push(child);
+  const write = (message) => child.stdin.write(`${JSON.stringify(message)}\n`);
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    const event = JSON.parse(line);
+    if (event.type === "control_request")
+      write({
+        type: "control_response",
+        response: {
+          subtype: "success",
+          request_id: event.request_id,
+          response: { behavior: "allow", updatedInput: event.request.input },
+        },
+      });
+    if (event.type === "result") child.kill("SIGKILL");
+  });
+  write({ type: "user", session_id: "", parent_tool_use_id: null, message: { role: "user", content: "Say job" } });
+  return new Promise((resolve) => child.once("close", resolve));
+}
+
 const text = (events) =>
   events
     .filter((e) => e.kind === "delta")
@@ -154,6 +177,19 @@ server.listen(0, "127.0.0.1", async () => {
     assert.equal(text(events), "ECHO third");
     second.dispose();
     console.log("Second profile resumed the same conversation");
+
+    const jobId = require("node:crypto").randomUUID();
+    script.push({ name: "Bash", input: { command: "sleep 20", run_in_background: true } });
+    await leaveJobRunning(profiles[0], jobId, port);
+    fs.rmSync(path.join(cwd, "fixture.txt"));
+    events.length = 0;
+    const third = start(profiles[1], { sessionId: jobId, resume: true, mode: "ask", allowAccountSwitch: true }, port, events);
+    const r4 = await third.send("Run test");
+    assert.equal(r4.is_error, false, r4.result);
+    assert(events.some((e) => e.kind === "permission"), "the permission request is shown");
+    assert.equal(text(events), "DONE");
+    third.dispose();
+    console.log("A leftover background job did not cut off the reply");
 
     fs.mkdirSync(path.join(cwd, ".claude/commands"), { recursive: true });
     fs.writeFileSync(path.join(cwd, ".claude/commands/hello.md"), "---\ndescription: Say hello\n---\nHELLOCMD $ARGUMENTS");

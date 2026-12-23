@@ -22,6 +22,8 @@ export interface ChildLike {
 }
 
 interface PendingTurn {
+  id: string;
+  started: boolean;
   resolve(result: ResultEvent): void;
   reject(error: Error): void;
 }
@@ -84,9 +86,11 @@ export class ClaudeProcess {
     if (!this.alive) return Promise.reject(new Error("Claude is not running."));
     if (this.turn) return Promise.reject(new Error("Claude is still answering."));
     return new Promise<ResultEvent>((resolve, reject) => {
-      this.turn = { resolve, reject };
+      const id = randomUUID();
+      this.turn = { id, started: false, resolve, reject };
       this.write({
         type: "user",
+        uuid: id,
         session_id: "",
         parent_tool_use_id: null,
         message: { role: "user", content: images.length ? this.withImages(text, images) : text },
@@ -161,8 +165,15 @@ export class ClaudeProcess {
       this.child.kill("SIGTERM");
       return;
     }
-    if (!this.turn || this.stopping) return;
-    this.handle(event);
+    if (this.stopping) return;
+    if (this.turn) this.handle(event, this.turn);
+    else if (event.type === "control_request") this.refuse(event);
+  }
+
+  private refuse(event: CliEvent): void {
+    if (!event.request_id) return;
+    this.permissions.set(event.request_id, { token: randomUUID(), name: event.request?.tool_name ?? "", input: {} });
+    this.respond(event.request_id, false);
   }
 
   private respond(requestId: string, allow: boolean, reply: DecisionReply = {}): void {
@@ -227,8 +238,11 @@ export class ClaudeProcess {
     });
   }
 
-  private handle(event: CliEvent): void {
+  private handle(event: CliEvent, turn: PendingTurn): void {
     switch (event.type) {
+      case "command_lifecycle":
+        if (event.command_uuid === turn.id && event.state === "started") turn.started = true;
+        return;
       case "control_request":
         this.request(event);
         return;
@@ -296,11 +310,11 @@ export class ClaudeProcess {
           for (const c of event.message.content) if (c.type === "tool_result") this.toolResult(c, event.tool_use_result);
         return;
       case "result": {
-        const turn = this.turn;
+        if (event.origin?.kind === "task-notification" && !turn.started) return;
         this.turn = undefined;
         this.permissions.clear();
         this.seen.clear();
-        turn?.resolve(event as ResultEvent);
+        turn.resolve(event as ResultEvent);
         return;
       }
     }

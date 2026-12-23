@@ -102,6 +102,36 @@ test("one process answers several turns", async () => {
   );
 });
 
+test("the result of a leftover background task does not end the turn", async () => {
+  const m = mock();
+  const leftover = { type: "result", result: "", num_turns: 0, origin: { kind: "task-notification" } };
+  const done = m.proc.send("has it finished?");
+  await m.tick();
+  m.push(leftover);
+  await m.tick();
+  assert(m.proc.busy);
+  m.push({ type: "command_lifecycle", command_uuid: m.replies[0].uuid, state: "started" });
+  m.push(request("a", "Bash"));
+  await m.tick();
+  assert.equal(m.events.filter((e) => e.kind === "permission").length, 1);
+  m.push({ type: "result", result: "yes" });
+  assert.equal((await done).result, "yes");
+
+  const merged = m.proc.send("and now?");
+  await m.tick();
+  m.push({ type: "command_lifecycle", command_uuid: m.replies.at(-1).uuid, state: "started" });
+  m.push({ ...leftover, result: "answered together" });
+  assert.equal((await merged).result, "answered together");
+});
+
+test("a permission request outside a turn is denied instead of left waiting", async () => {
+  const m = mock();
+  m.push(request("a", "Bash"));
+  await m.tick();
+  assert.equal(m.replies[0].response.response.behavior, "deny");
+  assert(!m.events.some((e) => e.kind === "permission"));
+});
+
 test("a second send while answering is refused", async () => {
   const m = mock();
   const first = m.proc.send("one");
