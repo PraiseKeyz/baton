@@ -166,6 +166,9 @@ const shots = process.env.BATON_SCREENSHOTS;
       assert.equal(second.sessionId, "s1");
       await push({ kind: "busy", busy: true });
       await push({ kind: "turnStart", prompt: "next prompt", profileLabel: "Personal", switched: true });
+      assert.equal(await p.isVisible("#handoff"), false);
+      await push({ kind: "sessions", sessions: SESSIONS });
+      assert.equal(await p.isVisible("#handoff"), false);
       await p.keyboard.press("Escape");
       assert.equal((await last()).type, "stop");
       await push({
@@ -176,6 +179,7 @@ const shots = process.env.BATON_SCREENSHOTS;
       });
       await push({ kind: "busy", busy: false });
       assert.equal(await p.isVisible("#limit"), true);
+      assert.equal(await p.isVisible("#handoff"), true);
       assert.equal(await p.inputValue("#draft"), "next prompt");
       await shot("limit");
       await p.click("#limitOptions button:has-text('Continue as Work')");

@@ -167,6 +167,7 @@ function update(m: ToWebview): void {
       $("send").hidden = true;
       if (m.switched) note(`Continuing as ${m.profileLabel}`);
       prompt(m.prompt, thumbnails(sentImages));
+      renderAccounts();
       return;
     case "model":
       state.model = m.model;
