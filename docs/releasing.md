@@ -17,11 +17,15 @@ Every release is also attached to a GitHub release as a `.vsix` file.
    The Marketplace then trusts that workflow, so there is no token to store or renew. If you rename the repository or the workflow file, update the policy.
 2. **Open VSX.**
    1. Sign in at <https://open-vsx.org> with GitHub and sign the publisher agreement.
-   2. Create an access token.
-   3. Create the namespace with `npx ovsx create-namespace praisekeyz -p <token>`.
-   4. Save the token as the repository secret `OVSX_PAT`.
+   2. Create the namespace `praisekeyz` in the settings, under **Namespaces**.
+   3. Publish the first version by hand, because Open VSX only accepts a trusted publisher for an extension that already exists. Create an access token, download the `.vsix` from the GitHub release, run `npx ovsx publish baton-X.Y.Z.vsix` and paste the token when asked. Delete the token afterwards.
+   4. Claim ownership of the namespace by opening an issue at <https://github.com/EclipseFdn/open-vsx.org/issues/new/choose>. Creating a namespace only makes you a contributor, and trusted publishing needs an owner.
+   5. Once ownership is granted, open **Trusted Publishers** in the settings and add GitHub Actions with owner `PraiseKeyz`, repository `baton` and workflow `release.yml`. Leave the environment empty.
+   6. Turn the step on with `gh variable set OPEN_VSX_TRUSTED --body true`.
 
-The release workflow skips Open VSX if `OVSX_PAT` is missing. If publishing to the Marketplace fails, the workflow stops before it creates the GitHub release. Fix the cause, then re-run the workflow.
+The release workflow skips Open VSX until `OPEN_VSX_TRUSTED` is `true`. Until then, publish each release there by hand as in step 3.
+
+If publishing to the Marketplace fails, the workflow stops before it creates the GitHub release. Fix the cause, then re-run the workflow. A re-run skips whatever is already published.
 
 ## When to release
 
@@ -46,7 +50,7 @@ Pushing to `main` publishes nothing. Only a `v*` tag does. Collect finished work
    - builds `baton-X.Y.Z.vsix`
    - publishes to the Marketplace
    - creates a GitHub release with that file attached and the matching changelog section as its notes
-   - publishes to Open VSX when `OVSX_PAT` is set
+   - publishes to Open VSX when `OPEN_VSX_TRUSTED` is `true`
 
 ## Checking a release
 
